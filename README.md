@@ -10,84 +10,13 @@ Verified, source-cited explanations for **Gold, Silver, Copper, and Crude Oil** 
 
 One Python package, one SQLite file (WAL mode), no long-running daemon. Every scheduled job is a short-lived `flock`-guarded CLI command. Components communicate exclusively through SQLite rather than calling each other's internals.
 
-```mermaid
-flowchart TB
-    subgraph inputs ["1. Data Ingestion"]
-        prices["Kite Connect / CSV Replay<br/>(MCX 5m bars + USD/INR)"]
-        rss["RSS / Atom Collector<br/>(RFC 9309 robots-aware, deduped, tagged)"]
-        pollers["Structured Pollers<br/>(EIA petroleum · CFTC COT · FRED calendar)"]
-    end
-
-    subgraph storage ["2. Single SQLite Store (WAL · schema v5)"]
-        raw[("Append-Only Raw Facts<br/>price_ticks · items · observations · analyses")]
-        ops[("Operational State<br/>feeds · events · triggers · emails · run_log")]
-        memdb[("Curated Memory & Traces<br/>memory_facts · agent_traces")]
-    end
-
-    subgraph memory ["3. Durable Fundamental Memory"]
-        updater["Memory Updater<br/>(ADD / CONFIRM / SUPERSEDE / EXPIRE<br/>+ zero-LLM TTL sweep)"]
-    end
-
-    subgraph pipeline ["4. Analysis & Verification Pipeline"]
-        trigger["Trigger Engine<br/>(Price move thresholds &<br/>scheduled FOMC / EIA events)"]
-        context["Context Assembler<br/>(Bounded, citable ContextPack:<br/>prices + news + data + memory)"]
-        analyst["Analyst LLM<br/>(Drafts JSON bullets with source IDs)"]
-        verifier{"Verifier LLM<br/>(Checks claims & citations<br/>against ContextPack)"}
-        fallback["Plain Move Alert<br/>(Driver unclear)"]
-    end
-
-    subgraph delivery ["5. Policy, Delivery & Operations"]
-        guards["Code-Enforced Guardrails<br/>(Per-instrument cooldown ·<br/>daily email cap · daily LLM spend cap)"]
-        mailer["Mailer<br/>(Gmail SMTP or disk .eml outbox)"]
-        outputs["Emails & Reports<br/>(Move Alerts · Morning/Evening Briefs ·<br/>Daily Heartbeat · Read-Only Eval)"]
-    end
-
-    prices --> raw
-    rss --> raw
-    rss --> ops
-    pollers --> raw
-    pollers --> ops
-
-    raw --> updater
-    updater --> memdb
-
-    raw --> trigger
-    ops --> trigger
-    trigger --> context
-    raw --> context
-    memdb --> context
-
-    context --> analyst
-    analyst --> verifier
-    verifier -->|"FAIL (1 retry max)"| analyst
-    verifier -->|"FAIL after retry"| fallback
-    verifier -->|"PASS"| guards
-    fallback --> guards
-
-    analyst -.->|"audit & cost"| memdb
-    verifier -.->|"audit & cost"| memdb
-    verifier --> raw
-
-    guards --> mailer
-    ops --> mailer
-    mailer --> outputs
-    mailer --> ops
-```
-
-### Verification & Retry Loop
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/architecture-light.svg">
+  <img alt="commodities-news system architecture" src="docs/architecture-light.svg">
+</picture>
 
 Only the **Analyst**, **Verifier**, and **Memory Updater** invoke an LLM. Both Analyst and Verifier see **only** the stored `ContextPack` — nothing from environment variables, wall clock, or live DB queries leaks into prompts, making every past analysis byte-for-byte replayable via `commodities replay`.
-
-```mermaid
-flowchart LR
-    pack["Stored ContextPack"] --> a1["Analyst LLM<br/>(Attempt 1)"]
-    a1 --> v1{"Verifier LLM"}
-    v1 -->|"PASS"| send["Send Verified Alert"]
-    v1 -->|"FAIL + issues"| a2["Analyst LLM<br/>(1 Retry with critique)"]
-    a2 --> v2{"Verifier LLM"}
-    v2 -->|"PASS"| send
-    v2 -->|"FAIL"| plain["Send Plain Move Alert<br/>(Driver unclear)"]
-```
 
 ---
 

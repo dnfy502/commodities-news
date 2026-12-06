@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 780" width="1180" height="780" role="img" aria-label="commodities-news system architecture">
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .title { font-size: 20px; font-weight: 700; fill: #f0f6fc; }
+      .subtitle { font-size: 12.5px; fill: #8b949e; }
+      .band-label { font-size: 11px; font-weight: 700; letter-spacing: 0.9px; fill: #8b949e; }
+      .card-title { font-size: 13.5px; font-weight: 700; fill: #f0f6fc; }
+      .card-sub { font-size: 11.5px; fill: #9198a1; }
+      .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: 9.1px; fill: #9198a1; }
+      .edge-label { font-size: 10.5px; font-weight: 600; fill: #8b949e; }
+      .badge-green { font-size: 12px; font-weight: 700; fill: #3fb950; }
+      .badge-amber { font-size: 12px; font-weight: 700; fill: #e3b341; }
+      .badge-blue { font-size: 12.5px; font-weight: 700; fill: #58a6ff; }
+      .badge-purple { font-size: 12.5px; font-weight: 700; fill: #bc8cff; }
+      .badge-teal { font-size: 12.5px; font-weight: 700; fill: #56d4c8; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#8b949e"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#6e7681"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2ea043"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#bb8009"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#8957e5"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="0.5" y="0.5" width="1179" height="779" rx="14" fill="#0d1117" stroke="#30363d"/>
+
+  <!-- Header -->
+  <text x="32" y="38" class="title">commodities-news — System Architecture</text>
+  <text x="32" y="57" class="subtitle">Short-lived flock-guarded CLI jobs · Single SQLite (WAL) store · No daemon · Post-move explanations only (no trade signals)</text>
+
+  <!-- ==================== BAND 1: DATA INGESTION ==================== -->
+  <rect x="28" y="74" width="1124" height="118" rx="10" fill="#161b22" stroke="#30363d"/>
+  <text x="46" y="96" class="band-label">1. DATA INGESTION</text>
+
+  <!-- Card 1A: Prices -->
+  <rect x="46" y="107" width="342" height="70" rx="8" fill="#121d2f" stroke="#388bfd" stroke-width="1.3"/>
+  <text x="64" y="130" class="badge-blue">Price Monitor</text>
+  <text x="64" y="149" class="card-sub">Zerodha Kite Connect (live) or CSV fixtures (offline)</text>
+  <text x="64" y="165" class="mono">MCX 5m bars · front-month roll · USD/INR</text>
+
+  <!-- Card 1B: News -->
+  <rect x="419" y="107" width="342" height="70" rx="8" fill="#121d2f" stroke="#388bfd" stroke-width="1.3"/>
+  <text x="437" y="130" class="badge-blue">RSS / Atom Collector</text>
+  <text x="437" y="149" class="card-sub">RFC 9309 robots-aware polling · per-host pacing</text>
+  <text x="437" y="165" class="mono">URL/title dedupe · commodity &amp; driver tagging</text>
+
+  <!-- Card 1C: Pollers -->
+  <rect x="792" y="107" width="342" height="70" rx="8" fill="#121d2f" stroke="#388bfd" stroke-width="1.3"/>
+  <text x="810" y="130" class="badge-blue">Structured Data Pollers</text>
+  <text x="810" y="149" class="card-sub">EIA petroleum · CFTC COT · FRED release calendar</text>
+  <text x="810" y="165" class="mono">Blocked sources (CME/LME) reported, not bypassed</text>
+
+  <!-- Band 1 -> Band 2 Arrows (3 straight vertical arrows, zero crossings) -->
+  <line x1="217" y1="177" x2="217" y2="222" stroke="#8b949e" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="590" y1="177" x2="590" y2="222" stroke="#8b949e" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="963" y1="177" x2="963" y2="222" stroke="#8b949e" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- ==================== BAND 2: SQLITE STORE & MEMORY ==================== -->
+  <rect x="28" y="224" width="1124" height="122" rx="10" fill="#161b22" stroke="#30363d"/>
+  <text x="46" y="245" class="band-label">2. SINGLE SQLITE STORE (WAL · SCHEMA V5) &amp; DURABLE MEMORY</text>
+
+  <!-- Pill 2A: Append-only raw -->
+  <rect x="46" y="257" width="270" height="74" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1.3"/>
+  <text x="62" y="279" class="card-title">Append-Only Raw Facts</text>
+  <text x="62" y="297" class="card-sub">Protected by BEFORE UPDATE triggers</text>
+  <text x="62" y="315" class="mono">price_ticks, items, observations, analyses</text>
+
+  <!-- Pill 2B: Operational State -->
+  <rect x="334" y="257" width="268" height="74" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1.3"/>
+  <text x="350" y="279" class="card-title">Operational State</text>
+  <text x="350" y="297" class="card-sub">Mutable health, triggers &amp; delivery log</text>
+  <text x="350" y="315" class="mono">feeds, events, triggers, emails, run_log</text>
+
+  <!-- Pill 2C: Memory Updater (teal) -->
+  <rect x="622" y="257" width="234" height="74" rx="8" fill="#102729" stroke="#2ea8a0" stroke-width="1.3"/>
+  <text x="638" y="279" class="badge-teal">Memory Updater</text>
+  <text x="638" y="297" class="card-sub">Curates news into dated facts</text>
+  <text x="638" y="315" class="mono">ADD/CONFIRM/SUPERSEDE/EXPIRE + TTL</text>
+
+  <!-- Arrow 2C -> 2D -->
+  <line x1="856" y1="294" x2="884" y2="294" stroke="#8b949e" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Pill 2D: Memory & Traces -->
+  <rect x="886" y="257" width="248" height="74" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1.3"/>
+  <text x="902" y="279" class="card-title">Memory &amp; Agent Traces</text>
+  <text x="902" y="297" class="card-sub">Active facts + queryable LLM audit</text>
+  <text x="902" y="315" class="mono">memory_facts, agent_traces (+ .jsonl)</text>
+
+  <!-- Band 2 -> Band 3 Vertical Connectors (cleanly spaced, zero crossings) -->
+  <line x1="146" y1="346" x2="146" y2="394" stroke="#8b949e" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="382" y1="346" x2="382" y2="394" stroke="#8b949e" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Dashed audit return arrow UP from Band 3 into Band 2's Memory & Traces -->
+  <line x1="1010" y1="396" x2="1010" y2="348" stroke="#6e7681" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-muted)"/>
+  <rect x="928" y="362" width="164" height="18" rx="4" fill="#0d1117"/>
+  <text x="1010" y="375" text-anchor="middle" class="edge-label">store analyses &amp; traces</text>
+
+  <!-- ==================== BAND 3: ANALYSIS & VERIFICATION PIPELINE ==================== -->
+  <rect x="28" y="396" width="1124" height="164" rx="10" fill="#161b22" stroke="#30363d"/>
+  <text x="46" y="418" class="band-label">3. ANALYSIS &amp; VERIFICATION PIPELINE (BYTE-FOR-BYTE REPLAYABLE FROM CONTEXTPACK)</text>
+
+  <!-- Retry loop cleanly ABOVE Analyst & Verifier -->
+  <path d="M 824 460 L 824 434 L 606 434 L 606 458" fill="none" stroke="#8957e5" stroke-width="1.8" marker-end="url(#arrow-purple)"/>
+  <rect x="646" y="424" width="138" height="18" rx="4" fill="#161b22"/>
+  <text x="715" y="437" text-anchor="middle" class="edge-label">FAIL · 1 retry w/ critique</text>
+
+  <!-- Step 3A: Trigger Engine -->
+  <rect x="46" y="460" width="200" height="80" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1.3"/>
+  <text x="62" y="484" class="card-title">Trigger Engine</text>
+  <text x="62" y="503" class="card-sub">MCX price move thresholds</text>
+  <text x="62" y="520" class="card-sub">&amp; due FOMC / EIA events</text>
+
+  <line x1="246" y1="500" x2="274" y2="500" stroke="#8b949e" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 3B: Context Assembler -->
+  <rect x="276" y="460" width="206" height="80" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1.3"/>
+  <text x="292" y="484" class="card-title">Context Assembler</text>
+  <text x="292" y="503" class="card-sub">Bounded, citable pack:</text>
+  <text x="292" y="520" class="mono">prices + news + data + memory</text>
+
+  <line x1="482" y1="500" x2="510" y2="500" stroke="#8b949e" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 3C: Analyst LLM -->
+  <rect x="512" y="460" width="188" height="80" rx="8" fill="#1e162e" stroke="#8957e5" stroke-width="1.4"/>
+  <text x="528" y="484" class="badge-purple">Analyst LLM</text>
+  <text x="528" y="503" class="card-sub">Drafts source-cited bullets</text>
+  <text x="528" y="520" class="mono">sees ContextPack only</text>
+
+  <line x1="700" y1="500" x2="728" y2="500" stroke="#8b949e" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 3D: Verifier LLM -->
+  <rect x="730" y="460" width="188" height="80" rx="8" fill="#1e162e" stroke="#8957e5" stroke-width="1.4"/>
+  <text x="746" y="484" class="badge-purple">Verifier LLM</text>
+  <text x="746" y="503" class="card-sub">Audits every claim &amp; source</text>
+  <text x="746" y="520" class="mono">strict JSON · citation guard</text>
+
+  <!-- Branch right from Verifier to Verified / Plain outcomes -->
+  <path d="M 918 480 L 964 480" fill="none" stroke="#2ea043" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <text x="941" y="473" text-anchor="middle" class="edge-label">PASS</text>
+
+  <path d="M 918 522 L 964 522" fill="none" stroke="#bb8009" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+  <text x="941" y="515" text-anchor="middle" class="edge-label">FAIL ×2</text>
+
+  <!-- Outcome 1: Verified Alert -->
+  <rect x="966" y="461" width="142" height="36" rx="7" fill="#12261e" stroke="#2ea043" stroke-width="1.3"/>
+  <text x="1037" y="483" text-anchor="middle" class="badge-green">Verified Alert</text>
+
+  <!-- Outcome 2: Plain Move Alert -->
+  <rect x="966" y="504" width="142" height="36" rx="7" fill="#2b2111" stroke="#bb8009" stroke-width="1.3"/>
+  <text x="1037" y="526" text-anchor="middle" class="badge-amber">Plain Alert</text>
+
+  <!-- Clean merge bracket joining BOTH Verified Alert & Plain Alert into the delivery corridor (zero crossings!) -->
+  <path d="M 1108 479 L 1126 479 L 1126 588 L 217 588 L 217 616" fill="none" stroke="#8b949e" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="1108" y1="522" x2="1126" y2="522" stroke="#8b949e" stroke-width="1.8"/>
+
+  <!-- ==================== BAND 4: POLICY, DELIVERY & OPS ==================== -->
+  <rect x="28" y="618" width="1124" height="132" rx="10" fill="#161b22" stroke="#30363d"/>
+  <text x="46" y="640" class="band-label">4. CODE-ENFORCED GUARDRAILS, DELIVERY &amp; SCHEDULED REPORTS</text>
+
+  <!-- Card 4A: Guardrails -->
+  <rect x="46" y="653" width="342" height="78" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1.3"/>
+  <text x="64" y="677" class="card-title">Policy &amp; Guardrails (Python)</text>
+  <text x="64" y="696" class="card-sub">Per-instrument cooldown · daily email cap</text>
+  <text x="64" y="713" class="mono">shared daily LLM spend cap (analyses + memory)</text>
+
+  <line x1="388" y1="692" x2="417" y2="692" stroke="#8b949e" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Card 4B: Mailer -->
+  <rect x="419" y="653" width="332" height="78" rx="8" fill="#0d1117" stroke="#3d444d" stroke-width="1.3"/>
+  <text x="437" y="677" class="card-title">Mailer &amp; Templates</text>
+  <text x="437" y="696" class="card-sub">Gmail SMTP (live) or disk .eml outbox (--dry-run)</text>
+  <text x="437" y="713" class="mono">phone-first HTML + plain text · secret redaction</text>
+
+  <line x1="751" y1="692" x2="780" y2="692" stroke="#8b949e" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Card 4C: Outputs -->
+  <rect x="782" y="653" width="352" height="78" rx="8" fill="#12261e" stroke="#2ea043" stroke-width="1.3"/>
+  <text x="800" y="677" class="badge-green">Outputs &amp; Operator Tools</text>
+  <text x="800" y="696" class="card-sub">Move Alerts · Morning &amp; Evening Briefs · Heartbeat</text>
+  <text x="800" y="713" class="mono">commodities doctor · replay · backup · eval</text>
+</svg>
