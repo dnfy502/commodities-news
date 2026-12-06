@@ -1,192 +1,244 @@
 # commodities-news
 
-Feed evaluation for a commodity-news alert system (Gold, Silver, Copper, Crude).
+Verified, source-cited explanations for **Gold, Silver, Copper, and Crude Oil** moves.
 
-**Status: Phase 1 (smoke test) complete. Phases 2–5 not run — they need 7–14 days
-of 5-minute polling and that window has not elapsed.** Anything the report says
-about lag, uniqueness, event coverage or price reaction is marked
-`inconclusive (n=0)` rather than estimated.
+`commodities-news` tracks live MCX commodity prices, robots-respecting RSS feeds, and official macro/supply data releases in a single SQLite store. When a significant price move or scheduled release occurs, it assembles a bounded context pack, drafts an explanation with an Analyst LLM, independently checks every claim and citation with a Verifier LLM, and emails a concise brief or move alert — **explaining moves after they happen, with zero trade signals or price predictions.**
 
-Report: [`reports/phase1_smoke.md`](reports/phase1_smoke.md)
+---
 
-## Layout
+## Architecture
 
-| file | purpose |
-|---|---|
-| `feeds_to_test.txt` | input list, `name\|url\|declared-status` |
-| `db.py` | SQLite schema + connection |
-| `smoke_test.py` | Phase 1: poll each feed once, store everything, assign a verdict |
-| `keywords.py` | the commodity/macro keyword lists (printed in the report) |
-| `tagger.py` | keyword tagger, importable |
-| `spotcheck.py` | reproducible stratified sample of 30 tags for hand checking |
-| `spotcheck_verdicts.json` | the hand judgements (25/30 correct = 83%) |
-| `report_phase1.py` | regenerates the report from SQLite |
-| `data/commodities_news.db` | all captured data |
+One Python package, one SQLite file (WAL mode), no long-running daemon. Every scheduled job is a short-lived `flock`-guarded CLI command. Components communicate exclusively through SQLite rather than calling each other's internals.
 
-## Re-run
+```mermaid
+flowchart TB
+    subgraph inputs ["1. Data Ingestion"]
+        prices["Kite Connect / CSV Replay<br/>(MCX 5m bars + USD/INR)"]
+        rss["RSS / Atom Collector<br/>(RFC 9309 robots-aware, deduped, tagged)"]
+        pollers["Structured Pollers<br/>(EIA petroleum · CFTC COT · FRED calendar)"]
+    end
 
-```bash
-cd ~/Desktop/commodities-news
-python3 smoke_test.py feeds_to_test.txt   # one poll per feed
-python3 report_phase1.py                  # rebuild reports/phase1_smoke.md
+    subgraph storage ["2. Single SQLite Store (WAL · schema v5)"]
+        raw[("Append-Only Raw Facts<br/>price_ticks · items · observations · analyses")]
+        ops[("Operational State<br/>feeds · events · triggers · emails · run_log")]
+        memdb[("Curated Memory & Traces<br/>memory_facts · agent_traces")]
+    end
+
+    subgraph memory ["3. Durable Fundamental Memory"]
+        updater["Memory Updater<br/>(ADD / CONFIRM / SUPERSEDE / EXPIRE<br/>+ zero-LLM TTL sweep)"]
+    end
+
+    subgraph pipeline ["4. Analysis & Verification Pipeline"]
+        trigger["Trigger Engine<br/>(Price move thresholds &<br/>scheduled FOMC / EIA events)"]
+        context["Context Assembler<br/>(Bounded, citable ContextPack:<br/>prices + news + data + memory)"]
+        analyst["Analyst LLM<br/>(Drafts JSON bullets with source IDs)"]
+        verifier{"Verifier LLM<br/>(Checks claims & citations<br/>against ContextPack)"}
+        fallback["Plain Move Alert<br/>(Driver unclear)"]
+    end
+
+    subgraph delivery ["5. Policy, Delivery & Operations"]
+        guards["Code-Enforced Guardrails<br/>(Per-instrument cooldown ·<br/>daily email cap · daily LLM spend cap)"]
+        mailer["Mailer<br/>(Gmail SMTP or disk .eml outbox)"]
+        outputs["Emails & Reports<br/>(Move Alerts · Morning/Evening Briefs ·<br/>Daily Heartbeat · Read-Only Eval)"]
+    end
+
+    prices --> raw
+    rss --> raw
+    rss --> ops
+    pollers --> raw
+    pollers --> ops
+
+    raw --> updater
+    updater --> memdb
+
+    raw --> trigger
+    ops --> trigger
+    trigger --> context
+    raw --> context
+    memdb --> context
+
+    context --> analyst
+    analyst --> verifier
+    verifier -->|"FAIL (1 retry max)"| analyst
+    verifier -->|"FAIL after retry"| fallback
+    verifier -->|"PASS"| guards
+    fallback --> guards
+
+    analyst -.->|"audit & cost"| memdb
+    verifier -.->|"audit & cost"| memdb
+    verifier --> raw
+
+    guards --> mailer
+    ops --> mailer
+    mailer --> outputs
+    mailer --> ops
 ```
 
-Stdlib only — no pip installs needed.
+### Verification & Retry Loop
 
-## Run it on dnfyHome, not the workstation
+Only the **Analyst**, **Verifier**, and **Memory Updater** invoke an LLM. Both Analyst and Verifier see **only** the stored `ContextPack` — nothing from environment variables, wall clock, or live DB queries leaks into prompts, making every past analysis byte-for-byte replayable via `commodities replay`.
 
-The primary workstation's DNS is filtered: `reuters.com`, `mining.com`,
-`bbc.co.uk`, `eia.gov`, `marketwatch.com`, `rigzone.com`, `ecb.europa.eu` and
-others fail to resolve, and Cloudflare/Google DoH are both blocked, so there is
-no workaround. The same script there reported **36 DEAD** feeds; from dnfyHome it
-reports **9**. Run where DNS is clean or the verdicts are fiction.
+```mermaid
+flowchart LR
+    pack["Stored ContextPack"] --> a1["Analyst LLM<br/>(Attempt 1)"]
+    a1 --> v1{"Verifier LLM"}
+    v1 -->|"PASS"| send["Send Verified Alert"]
+    v1 -->|"FAIL + issues"| a2["Analyst LLM<br/>(1 Retry with critique)"]
+    a2 --> v2{"Verifier LLM"}
+    v2 -->|"PASS"| send
+    v2 -->|"FAIL"| plain["Send Plain Move Alert<br/>(Driver unclear)"]
+```
 
-`smoke_test.py` labels pure network failures `UNREACHABLE` rather than `DEAD` for
-exactly this reason.
+---
 
-## Verdict semantics
+## Key Design Principles
 
-| verdict | meaning |
-|---|---|
-| `ALIVE` | parses, ≥1 item, newest item ≤7 days old |
-| `STALE` | parses, but newest item >7 days old (a zombie — HTTP 200 and items, no usable news) |
-| `BLOCKED` | `robots.txt` disallows the path, or HTTP 401/403/429/451 |
-| `DEAD` | HTTP 404/410, non-XML body, or XML with 0 items |
-| `UNREACHABLE` | this machine's network failed (DNS/route/timeout) — says nothing about the feed |
+- **No daemon, no framework:** Short-lived CLI jobs scheduled via `systemd` timers or `cron`, each serialized with `flock`. Only `PyYAML` is required outside Python's standard library.
+- **Append-only raw data:** `items`, `price_ticks`, `observations`, and `analyses` are protected by SQLite `BEFORE UPDATE` triggers. Corrections and memory updates are new rows; raw history is never mutated.
+- **Zero-leak secret handling:** Config YAML stores environment-variable *names* rather than values. [`src/commodities/secrets.py`](src/commodities/secrets.py) loads credentials from `~/.config/commodities-news/env` (mode `0600`) or `.env`, validates permissions, and masks loaded secret values in logs and traces.
+- **Guardrails in code, not prompts:** Per-instrument alert cooldowns, daily email caps, and a shared daily LLM spend cap (covering both `analyses` and `memory_updater` traces) are enforced deterministically in Python.
+- **First-class offline mode:** `--dry-run`, `llm.provider: stub`, `prices.provider: csv`, and `mail.provider: null` let you run the full pipeline and test suite with zero API keys and zero network sockets.
 
-Rules honoured: only the RSS URLs in the input file are requested (no article
-page is ever fetched), `robots.txt` is fetched and obeyed per host using RFC 9309
-semantics, a browser User-Agent is sent, requests to one host are spaced ≥1s
-apart, and each feed is polled at most once per run.
+---
 
-## Schema
+## Quick Start
 
-- `feeds` — the input list
-- `robots` — per-host `robots.txt` result, so blocking is auditable
-- `smoke_runs` — one row per poll: status, redirect chain, parse, item count,
-  newest/oldest pubDate, description stats, link styles, verdict, notes
-- `smoke_items` — one row per item: guid, title, link, `pubdate_utc`,
-  `first_seen_utc`, `desc_text`
-- `item_tags` — label per item, with the keywords that matched
+### 1. Run the Offline Demo (No Keys, No Network)
 
-All timestamps are stored in UTC (ISO 8601).
+`python3 -m commodities` works directly from a fresh checkout (or install with `pip install -e .` for the `commodities` console script):
 
-## Historical: what was not built at the feed-smoke-test stage
+```bash
+pip install -r requirements.txt   # PyYAML only
+python3 -m commodities demo
+```
 
-This section is kept as history from the single-poll feed evaluation. The
-production build below now has the 5-minute collector/price loop, backlog
-exclusion on a feed's first poll, cross-feed near-duplicate matching, event
-coverage against the 10 largest moves, and price-reaction analysis.
+`demo` seeds a deterministic day from synthetic fixtures in `fixtures/`, runs the full cycle with the stub LLM and disk-only mailer, and writes sample **alert**, **brief**, and **health** `.eml` files to `var/demo-outbox/` in ~2 seconds.
 
-## Production build
+### 2. Configure Secrets for Live Mode
 
-**Status: integrated product.** The pipeline runs end to end:
-prices → news → structured pollers → event triggers → context pack →
-analyst → verifier → mailer, plus two briefs a day, a heartbeat, replay,
-backups and a read-only evaluation report.
+Copy `.env.example` to a `0600` file outside the repo (preferred) or `.env` in the repo root (gitignored):
 
-The phase-1 status above still stands for the feed smoke test: it is a
-single-poll feed evaluation, not the 14-day production evaluation. The
-production build's own gate is the 14-day dry run in the spec.
+```bash
+mkdir -p ~/.config/commodities-news && chmod 700 ~/.config/commodities-news
+cp .env.example ~/.config/commodities-news/env
+chmod 600 ~/.config/commodities-news/env
+# Fill in API keys, Kite credentials, Gmail App Password, and MAIL_FROM / MAIL_TO
+```
 
-### Architecture in one paragraph
+Verify your setup before going live:
 
-One Python package, one SQLite file, no daemon. Every scheduled job is a
-short-lived command wrapped in `flock`. Inputs land in the store: Kite/CSV
-5-minute bars, robots-aware RSS headlines, and EIA/CFTC/FRED observations.
-A price move or a due FOMC/EIA event creates a trigger; the context assembler
-builds one bounded, citable pack; the analyst drafts on `deepseek-v4.1-flash`,
-the verifier checks it on the same `deepseek-v4.1-flash`; only a pass is emailed. A rejected
-draft gets one retry, then a plain move alert says the driver is unclear.
-Per-instrument cooldown, a daily email cap and a daily LLM spend cap are
-enforced in code, not by the model.
+```bash
+python3 -m commodities init-db
+python3 -m commodities doctor --dry-run
+```
 
-### Commands
+> **Note on providers:** `llm.provider: opencode_go` (default) uses `OPENCODE_API_KEY`; `opencode_payg`, `anthropic`, `openai_compatible`, and `stub` are also supported in [`config/config.yaml`](config/config.yaml). `mail.provider: auto` uses Gmail SMTP only when Gmail credentials and recipients are configured; `--dry-run` always forces the disk-only `.eml` outbox.
+
+---
+
+## CLI Commands
 
 ```bash
 python3 -m commodities --help
-python3 -m commodities init-db
-python3 -m commodities demo                    # offline, no keys, no network
-python3 -m commodities doctor --dry-run
+python3 -m commodities init-db                                        # create or migrate SQLite schema (v5)
+python3 -m commodities doctor --dry-run                             # check config, schema, env keys, pollers, Kite token
+python3 -m commodities demo                                         # offline end-to-end demo (no keys, no network)
 python3 -m commodities cycle --dry-run --now 2026-11-18T10:30:00+05:30
-python3 -m commodities brief --kind morning --dry-run
-python3 -m commodities heartbeat --always --dry-run
-python3 -m commodities replay 1 --dry-run
-python3 -m commodities backup --db var/commodities.db
-python3 -m commodities kite-login
+python3 -m commodities pollers --due --dry-run                      # run due EIA / CFTC / FRED pollers
+python3 -m commodities brief --kind morning --dry-run               # morning or evening brief
+python3 -m commodities heartbeat --always --dry-run                 # daily system health email
+python3 -m commodities replay 1 --dry-run                           # byte-for-byte replay of stored analysis #1
+python3 -m commodities backup --db var/commodities.db               # verified online SQLite backup
+python3 -m commodities kite-login                                   # interactive Kite request_token exchange
+python3 -m commodities eval report                                  # read-only evaluation report & feed bake-off
 ```
 
-`python3 -m commodities` works from a fresh checkout through a small repo-root
-shim; `pip install -e .` provides the `commodities` console script instead.
-Only PyYAML is required.
+---
 
-`demo` seeds a deterministic 2026-11-17 day from the synthetic fixtures, runs
-the full cycle with `llm.provider: stub` and `mail.provider: null`, and writes
-one alert, one brief and one health `.eml` under `var/demo-outbox/` in about
-two seconds. It is the no-key morning test.
+## Scheduled Cadence (IST)
 
-`llm.provider: opencode_go` (the default) uses
-`https://opencode.ai/inference/go` with `OPENCODE_API_KEY`; `opencode_payg`
-uses `https://opencode.ai/inference`. `mail.provider: auto` selects Gmail SMTP
-only when both Gmail credentials and recipients are present; otherwise it
-writes `.eml` files. `--dry-run` always forces the disk-only mailer.
+Ready-to-install `systemd` user units live in [`deploy/systemd/`](deploy/systemd/) (with a cron fallback in [`deploy/cron.example`](deploy/cron.example)):
 
-### Tests
+| Job | Schedule (IST) | Command |
+|---|---|---|
+| Full cycle | Every 30 min | `python3 -m commodities cycle` |
+| Event fast-path | Every 5 min | `python3 -m commodities cycle --event-only --live` |
+| EIA poller | Every 2 min (when due) | `python3 -m commodities pollers --due --only eia --live` |
+| CFTC poller | Every 10 min (when due) | `python3 -m commodities pollers --due --only cftc --live` |
+| Morning brief | Daily `08:30` | `python3 -m commodities brief --kind morning --live` |
+| Evening brief | Daily `22:00` | `python3 -m commodities brief --kind evening --live` |
+| Health heartbeat | Daily `09:00` | `python3 -m commodities heartbeat --live` |
+| Pre-market doctor | Daily `08:15` | `python3 -m commodities doctor` |
+| Kite token refresh | Daily `08:40` | `python3 scripts/auto_zerodha_login.py` |
+| SQLite backup | Daily `03:15` | `python3 -m commodities backup` |
+
+---
+
+## Repository Layout
+
+| Path | Purpose |
+|---|---|
+| `src/commodities/cli.py` | CLI entrypoint, flag handling, and job dispatch |
+| `src/commodities/config.py` | Typed YAML config loader, validation, and env-backed overrides |
+| `src/commodities/secrets.py` | Canonical env-file loader, secret registry, permission audit, redaction |
+| `src/commodities/db.py`, `schema.sql` | SQLite WAL/FK connection, schema v5 migrations, append-only triggers |
+| `src/commodities/models.py` | Shared dataclasses and strict JSON contracts |
+| `src/commodities/timeutil.py`, `runlog.py` | UTC storage, IST display, MCX session windows, per-run audit logging |
+| `src/commodities/prices/` | Kite Connect client, MCX contract rollover, 5m series, move triggers, auto-login |
+| `src/commodities/news/` | RFC 9309 robots-aware RSS/Atom collector, dedupe, commodity/theme tagging, feed health |
+| `src/commodities/pollers/` | EIA petroleum, CFTC COT, and FRED release calendar (blocked CME/LME reported, not bypassed) |
+| `src/commodities/memory/` | Durable `memory_facts` store, TTL sweep, incremental updater, Markdown snapshot renderer |
+| `src/commodities/context/` | Ranking and assembly of bounded, citable `ContextPack` objects |
+| `src/commodities/llm/` | Analyst/Verifier prompts, transports, retry orchestrator, strict parsing, `agent_traces` |
+| `src/commodities/mail/` | Mobile-first HTML + plain-text templates, cooldown/cap limits, SMTP and disk-only mailers |
+| `src/commodities/jobs/` | Integrated cycle, morning/evening briefs, daily heartbeat, shared daily LLM spend accounting |
+| `src/commodities/eval/` | Read-only evaluation report and feed bake-off harness |
+| `src/commodities/demo.py` | Deterministic offline no-key demo scenario |
+| `config/config.yaml` | Instruments, feed catalogue, pollers, thresholds, limits, models, and provider settings |
+| `deploy/` | `systemd` service/timer units, installer/uninstaller scripts, and `cron.example` |
+| `fixtures/` | Synthetic 5-minute prices, RSS feeds, poller payloads, and LLM fixtures (no real data) |
+| `tests/` | Unit and end-to-end offline integration tests |
+
+---
+
+## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m unittest discover -s tests -v
 ./scripts/dev_check.sh
 ```
 
-The suite covers config validation and env expansion, schema v5 creation and
-the v1→v2→v3 migration, WAL and append-only triggers, UTC↔IST conversion and
-session windows, run-log rows, price triggers, news parsing/robots/dedupe,
-structured pollers, context assembly, the OpenCode transports and retry loop,
-brief/heartbeat rendering, mail limits, the evaluation harness, and the full
-integrated cycle and CLI. Integration tests inject fake price/news providers
-and the deterministic stub LLM; no test opens a socket. `scripts/dev_check.sh`
-runs the demo and the suite in a temporary config/database/outbox, then checks
-replay, brief, heartbeat, backup and doctor. It leaves `var/` alone.
+`scripts/dev_check.sh` runs the full unit/integration suite plus offline `demo`, `replay`, `brief`, `heartbeat`, `backup`, and `doctor` checks in a temporary directory without touching `var/` or opening any network sockets.
 
-Setup, exact commands and the 11-step morning checklist:
-[`docs/OPERATIONS.md`](docs/OPERATIONS.md#11-morning-checklist).
+---
 
-### Layout
+## Documentation
 
-| path | purpose |
-|---|---|
-| `src/commodities/config.py` | YAML + env validation, typed config, stdlib `.env`, OpenCode-first LLM |
-| `src/commodities/db.py`, `schema.sql` | SQLite v2, WAL/FK, in-place migration, append-only row helpers |
-| `src/commodities/timeutil.py` | UTC `...Z` storage, IST display, sessions, `--now` |
-| `src/commodities/runlog.py` | one `run_log` row per job run |
-| `src/commodities/models.py` | shared dataclasses and strict JSON contracts |
-| `src/commodities/prices/` | sessions, per-contract series, trigger rule, Kite client, monitor |
-| `src/commodities/news/` | robots-aware RSS/Atom collector, dedupe, tagging, health |
-| `src/commodities/pollers/` | EIA, CFTC, FRED calendar; blocked CME/LME reported, not bypassed |
-| `src/commodities/context/` | bounded, citable context packs |
-| `src/commodities/llm/` | prompts, transports, analyst/verifier parsing, retry, accounting |
-| `src/commodities/mail/` | templates, rendering, cooldown/cap policy, null and SMTP transports |
-| `src/commodities/jobs/` | integrated cycle, morning/evening brief, heartbeat |
-| `src/commodities/eval/` | read-only evaluation report and feed bake-off |
-| `src/commodities/demo.py` | offline no-key scenario |
-| `config/config.yaml` | instruments, 68 feed verdicts, pollers, schedule, limits, models, prices, mail |
-| `fixtures/` | synthetic 5-minute prices and RSS; never real data |
-| `docs/ARCHITECTURE.md` | components, data flow, interfaces, ownership map |
-| `docs/OPERATIONS.md` | install, env, dry-run, scheduling, backup, morning checklist |
+- [Spec & Design](docs/SPEC.md) — product scope, trigger rules, and evaluation gate
+- [Architecture](docs/ARCHITECTURE.md) — component boundaries, invariants, and SQLite schema
+- [Operations](docs/OPERATIONS.md) — setup, secrets, dry runs, backups, and morning checklist
+- [Deployment](docs/DEPLOYMENT.md) — `systemd` timers, `cron` fallback, and `flock` locking
+- Subsystem guides: [Prices](docs/PRICES.md) · [News](docs/NEWS.md) · [Pollers](docs/POLLERS.md) · [Context](docs/CONTEXT.md) · [LLM](docs/LLM.md) · [Briefs](docs/BRIEFS.md) · [Mail](docs/MAIL.md) · [Eval](docs/EVAL.md)
 
-### Deliberate deviations and open items
+---
 
-- The root `commodities/` directory is a dev-only shim for uninstalled
-  `python -m commodities`; the distribution package remains `src/commodities`.
-- `kite_symbol` remains a placeholder (`GOLD_FRONT`); resolution uses
-  `kite_underlying` against Kite's daily MCX dump. The roll rule and symbols
-  still need a live check from the target host.
-- EIA and CFTC are enabled, but their release windows have not been observed
-  live from the target host yet. CME and LME stay disabled because the
-  publishers block automated access; no bypass is attempted.
-- Event analyses below half the normal threshold are stored with
-  `status='below_threshold'` and rendered as a "below threshold; no alert"
-  note in the next brief; they never produce an alert.
-- The evaluation harness is read-only and reports metrics; reader-value capture
-  (the feedback loop in the spec) is not built.
-- See `docs/ARCHITECTURE.md` §9 for the spec decisions still open.
+## Historical: Phase 1 Feed Smoke Test
+
+<details>
+<summary>Standalone stdlib scripts used during initial feed evaluation (click to expand)</summary>
+
+Before the integrated package under `src/commodities/` was built, a single-poll feed smoke test evaluated 68 candidate RSS feeds using stdlib-only scripts at the repo root:
+
+- `feeds_to_test.txt` — candidate feed list (`name|url|declared-status`)
+- `smoke_test.py`, `db.py`, `keywords.py`, `tagger.py` — one-pass RFC 9309 robots-aware poller and keyword tagger
+- `spotcheck.py`, `spotcheck_verdicts.json` — stratified 30-item hand audit (25/30 = 83% accurate)
+- `report_phase1.py` → [`reports/phase1_smoke.md`](reports/phase1_smoke.md) — generated Phase 1 verdict report (`ALIVE`, `STALE`, `BLOCKED`, `DEAD`, `UNREACHABLE`)
+
+To re-run the standalone smoke test:
+
+```bash
+python3 smoke_test.py feeds_to_test.txt
+python3 report_phase1.py
+```
+
+</details>
