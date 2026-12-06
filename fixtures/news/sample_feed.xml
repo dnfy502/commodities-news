@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC RSS 2.0 FIXTURE — generated for offline tests, NOT real news. -->
+<!-- 10 items with descriptions and RFC 822 publication dates. -->
+<rss version="2.0">
+  <channel>
+    <title>Synthetic Commodity Wire (fixture)</title>
+    <link>https://example.com/synthetic/</link>
+    <description>Synthetic headlines for parser and contract tests only.</description>
+    <language>en</language>
+    <lastBuildDate>Wed, 18 Nov 2026 03:15:00 +0000</lastBuildDate>
+    <item>
+      <title>Gold jumps as Fed officials signal a slower path</title>
+      <link>https://example.com/synthetic/gold-fed-signal</link>
+      <guid isPermaLink="false">gold-fomc-signal</guid>
+      <pubDate>Wed, 18 Nov 2026 02:40:00 +0000</pubDate>
+      <description><![CDATA[Gold rose in MCX futures after two Federal Reserve officials said the pace of tightening could slow. The move began before the headline was published.]]></description>
+      <category>synthetic</category>
+    </item>
+    <item>
+      <title>Silver follows gold higher; industrial demand steady</title>
+      <link>https://example.com/synthetic/silver-follows</link>
+      <guid isPermaLink="false">silver-follows-gold</guid>
+      <pubDate>Wed, 18 Nov 2026 02:55:00 +0000</pubDate>
+      <description><![CDATA[Silver tracked gold's move. Dealers reported steady industrial offtake with no fresh supply disruption.]]></description>
+      <category>synthetic</category>
+    </item>
+    <item>
+      <title>Copper slips on softer China property data</title>
+      <link>https://example.com/synthetic/copper-china</link>
+      <guid isPermaLink="false">copper-china-property</guid>
+      <pubDate>Wed, 18 Nov 2026 01:55:00 +0000</pubDate>
+      <description><![CDATA[Copper futures fell after property starts in China missed expectations. Warehouses reported higher stocks for a second week.]]></description>
+      <category>synthetic</category>
+    </item>
+    <item>
+      <title>Crude edges up as OPEC+ signals supply restraint</title>
+      <link>https://example.com/synthetic/crude-opec</link>
+      <guid isPermaLink="false">crude-opec-restraint</guid>
+      <pubDate>Wed, 18 Nov 2026 02:05:00 +0000</pubDate>
+      <description><![CDATA[Crude oil gained after an OPEC+ delegate said the group would keep current output curbs in place.]]></description>
+      <category>synthetic</category>
+    </item>
+    <item>
+      <title>US crude inventories fall by 3.1 million barrels</title>
+      <link>https://example.com/synthetic/eia-draw</link>
+      <guid isPermaLink="false">eia-crude-draw</guid>
+      <pubDate>Tue, 17 Nov 2026 15:35:00 +0000</pubDate>
+      <description><![CDATA[The weekly EIA report showed a 3.1 million barrel draw in US crude stocks, larger than the prior week's build.]]></description>
+      <category>synthetic</category>
+    </item>
+    <item>
+      <title>Dollar index steadies before US inflation print</title>
+      <link>https://example.com/synthetic/dollar-steady</link>
+      <guid isPermaLink="false">dollar-index-steady</guid>
+      <pubDate>Wed, 18 Nov 2026 03:05:00 +0000</pubDate>
+      <description><![CDATA[The dollar index was little changed as traders waited for the next US inflation release. A stronger rupee can damp MCX gold returns.]]></description>
+      <category>synthetic</category>
+    </item>
+    <item>
+      <title>India gold imports rise ahead of the wedding season</title>
+      <link>https://example.com/synthetic/india-gold-imports</link>
+      <guid isPermaLink="false">india-gold-imports</guid>
+      <pubDate>Wed, 18 Nov 2026 00:30:00 +0000</pubDate>
+      <description><![CDATA[Gold imports into India increased month on month, according to a trade body estimate. Premiums remained near normal levels.]]></description>
+      <category>synthetic</category>
+    </item>
+    <item>
+      <title>Strike at Chilean copper mine enters second week</title>
+      <link>https://example.com/synthetic/chile-copper</link>
+      <guid isPermaLink="false">chile-copper-strike</guid>
+      <pubDate>Tue, 17 Nov 2026 20:10:00 +0000</pubDate>
+      <description><![CDATA[A strike at a Chilean copper mine continued, with the union and operator still apart on pay. The mine accounts for a small share of global supply.]]></description>
+      <category>synthetic</category>
+    </item>
+    <item>
+      <title>Tanker rates ease as Red Sea rerouting slows</title>
+      <link>https://example.com/synthetic/tanker-rates</link>
+      <guid isPermaLink="false">tanker-rates-ease</guid>
+      <pubDate>Wed, 18 Nov 2026 01:20:00 +0000</pubDate>
+      <description><![CDATA[Freight rates for crude tankers eased from recent highs as rerouting around the Red Sea slowed. Physical crude premiums were unchanged.]]></description>
+      <category>synthetic</category>
+    </item>
+    <item>
+      <title>FOMC statement scheduled for 19 November</title>
+      <link>https://example.com/synthetic/fomc-schedule</link>
+      <guid isPermaLink="false">fomc-schedule</guid>
+      <pubDate>Wed, 18 Nov 2026 03:10:00 +0000</pubDate>
+      <description><![CDATA[The Federal Reserve will publish its next statement on 19 November. Gold and silver analyses are scheduled 15 minutes after the release.]]></description>
+      <category>synthetic</category>
+    </item>
+  </channel>
+</rss>

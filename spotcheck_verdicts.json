@@ -1,0 +1,247 @@
+{
+ "total": 30,
+ "correct": 25,
+ "seed": 20261116,
+ "rows": [
+  {
+   "label": "inventories",
+   "keywords": "build",
+   "title": "The race is on to build the first fusion power plant \u2014 and Europe is looking to Japan for help",
+   "feed": "cnbc_energy",
+   "ok": false,
+   "note": "generic verb: fusion-power plant 'build', no inventory content"
+  },
+  {
+   "label": "copper",
+   "keywords": "copper",
+   "title": "Gunnison hits rich copper and zinc in Arizona",
+   "feed": "mining_com_main",
+   "ok": true,
+   "note": "copper-zinc drill result; copper supply news"
+  },
+  {
+   "label": "silver",
+   "keywords": "silver",
+   "title": "Bipartisan SILVER Act Gains Strong Momentum in Congress as Lawmakers Eye National Defense Bill",
+   "feed": "goldseek",
+   "ok": true,
+   "note": "SILVER Act, critical-mineral stockpiling context"
+  },
+  {
+   "label": "china",
+   "keywords": "china",
+   "title": "Arabian Business: Global oil demand rises to the highest level ever, three million barrels per day in March",
+   "feed": "jodi_all",
+   "ok": false,
+   "note": "China mentioned incidentally among 5 producers; subject is global demand"
+  },
+  {
+   "label": "dollar",
+   "keywords": "dollar",
+   "title": "Base Metals Weekly Report: Motilal Oswal",
+   "feed": "moneycontrol_commodities",
+   "ok": true,
+   "note": "'volatility in the dollar' is a stated driver of base metals"
+  },
+  {
+   "label": "opec",
+   "keywords": "saudi",
+   "title": "Reuters: Saudi crude exports rise to 7.60 mln bpd in August",
+   "feed": "jodi_all",
+   "ok": true,
+   "note": "Saudi crude exports = OPEC supply data"
+  },
+  {
+   "label": "gold",
+   "keywords": "gold",
+   "title": "Gold set for weekly gain as markets await US payrolls data",
+   "feed": "et_commodities",
+   "ok": true,
+   "note": "gold price move"
+  },
+  {
+   "label": "fed",
+   "keywords": "fed,federal reserve",
+   "title": "Gold slips as strong US inflation data bolsters dollar, Fed hike expectations",
+   "feed": "et_commodities",
+   "ok": true,
+   "note": "Fed hike expectations driving gold"
+  },
+  {
+   "label": "geopolitics",
+   "keywords": "iran,war",
+   "title": "Gulf Times: Saudi Arabia's April crude exports extend fall to lowest on record, shows JODI data",
+   "feed": "jodi_all",
+   "ok": true,
+   "note": "Iran war disrupts Gulf shipments"
+  },
+  {
+   "label": "crude",
+   "keywords": "barrel,brent,crude,oil",
+   "title": "Goldman Sachs Warns of Massive Oil Glut in 2027",
+   "feed": "oilprice_main",
+   "ok": true,
+   "note": "oil glut forecast"
+  },
+  {
+   "label": "crude",
+   "keywords": "oil",
+   "title": "The Ghana Report: Global Oil Demand Dropped By Over 1 Million Bpd In July",
+   "feed": "jodi_all",
+   "ok": true,
+   "note": "global oil demand"
+  },
+  {
+   "label": "fed",
+   "keywords": "monetary policy",
+   "title": "Gold, silver extend losses as US inflation concerns weigh on rate-cut hopes",
+   "feed": "businessstandard_commodities",
+   "ok": true,
+   "note": "rate-cut hopes / inflation"
+  },
+  {
+   "label": "crude",
+   "keywords": "refinery",
+   "title": "American Tungsten secures first third-party tungsten feedstock for Del Sol refinery",
+   "feed": "miningweekly_latest",
+   "ok": false,
+   "note": "tungsten refinery, not petroleum"
+  },
+  {
+   "label": "geopolitics",
+   "keywords": "geopolitical",
+   "title": "Gold rises after biggest daily gain since August, with US payrolls in focus",
+   "feed": "et_commodities",
+   "ok": true,
+   "note": "'should geopolitical tensions reduce' is a stated driver"
+  },
+  {
+   "label": "geopolitics",
+   "keywords": "iran,israel,war",
+   "title": "China Turns to Iraqi Oil as U.S. Blockade Chokes Iranian Supply",
+   "feed": "oilprice_main",
+   "ok": true,
+   "note": "Iran supply blockade"
+  },
+  {
+   "label": "geopolitics",
+   "keywords": "iran,war",
+   "title": "Global oil markets swing to surplus as Gulf shipments rebound",
+   "feed": "ft_commodities",
+   "ok": true,
+   "note": "US-Iran war effect on oil"
+  },
+  {
+   "label": "dollar",
+   "keywords": "dollar,usd",
+   "title": "Canadian Dollar: Downside risks build against US Dollar - Societe Generale",
+   "feed": "fxstreet",
+   "ok": true,
+   "note": "USD/CAD, dollar strength"
+  },
+  {
+   "label": "crude",
+   "keywords": "crude,oil,petroleum",
+   "title": "USA Crude Oil Stocks Rise Almost 5MM Barrels Week on Week",
+   "feed": "rigzone",
+   "ok": true,
+   "note": "EIA crude stocks"
+  },
+  {
+   "label": "fed",
+   "keywords": "federal reserve",
+   "title": "Bullion may remain under pressure as markets track US-Iran war, inflation",
+   "feed": "businessstandard_commodities",
+   "ok": true,
+   "note": "Fed speeches and rate outlook"
+  },
+  {
+   "label": "china",
+   "keywords": "chinese",
+   "title": "Trade Market News: Oil Prices Surged Amid Rising Chinese Demand",
+   "feed": "jodi_all",
+   "ok": true,
+   "note": "Chinese demand"
+  },
+  {
+   "label": "gold",
+   "keywords": "gold",
+   "title": "Gold firms on softer oil prices, US midterm results awaited",
+   "feed": "et_commodities",
+   "ok": true,
+   "note": "gold price move"
+  },
+  {
+   "label": "crude",
+   "keywords": "oil",
+   "title": "OilPrice.com: How Saudi Arabia Is Freeing a Million Barrels a Day for Export",
+   "feed": "jodi_all",
+   "ok": true,
+   "note": "Saudi oil exports"
+  },
+  {
+   "label": "geopolitics",
+   "keywords": "iran,war",
+   "title": "Americans have said 'NO TO WAR,' Iran speaker says as Democrats take Congress",
+   "feed": "cnbc_energy",
+   "ok": true,
+   "note": "Iran / war rhetoric"
+  },
+  {
+   "label": "gold",
+   "keywords": "gold",
+   "title": "Canada's Barrick Mining files for IPO of North American business in New York",
+   "feed": "miningweekly_popular",
+   "ok": true,
+   "note": "gold miner IPO - correct label, low alerting value"
+  },
+  {
+   "label": "geopolitics",
+   "keywords": "russia",
+   "title": "Russian crude production rebounds after Trump diesel deal, IEA says as oil markets return to surplus",
+   "feed": "cnbc_energy",
+   "ok": false,
+   "note": "Russian output statistic; supply story labelled geopolitics"
+  },
+  {
+   "label": "geopolitics",
+   "keywords": "houthi",
+   "title": "Saudi Aramco office in Riyadh damaged in latest Houthi strikes",
+   "feed": "ft_commodities",
+   "ok": true,
+   "note": "Houthi strike on Aramco"
+  },
+  {
+   "label": "geopolitics",
+   "keywords": "iran",
+   "title": "Hegseth reportedly fires U.S. top military planner as Trump downplays Iran peace talks",
+   "feed": "cnbc_oil_gas",
+   "ok": true,
+   "note": "Iran peace talks"
+  },
+  {
+   "label": "geopolitics",
+   "keywords": "middle east",
+   "title": "Ivanhoe Atlantic targets Pakistan copper with Mari Minerals deal",
+   "feed": "mining_com_main",
+   "ok": false,
+   "note": "'Middle East' is incidental geography in a copper-deal story"
+  },
+  {
+   "label": "crude",
+   "keywords": "crude,oil",
+   "title": "Arab News: Saudi crude oil shipments hit highest level in six months",
+   "feed": "jodi_all",
+   "ok": true,
+   "note": "Saudi crude shipments"
+  },
+  {
+   "label": "fed",
+   "keywords": "fed,federal reserve,interest rate",
+   "title": "Gold edges higher ahead of Fed policy decision",
+   "feed": "et_commodities",
+   "ok": true,
+   "note": "Fed policy decision moving gold"
+  }
+ ]
+}

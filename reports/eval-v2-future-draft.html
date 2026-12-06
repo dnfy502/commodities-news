@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>commodities-news evaluation report v2 (1.5x), future draft</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.3pt/1.46 "DejaVu Serif", Georgia, serif; color: #1c1c1c; margin: 0; }
+  h1 { font: 600 21pt/1.15 "DejaVu Sans", Helvetica, sans-serif; margin: 0 0 4pt; letter-spacing: -0.2pt; }
+  h2 { font: 600 12.6pt/1.2 "DejaVu Sans", Helvetica, sans-serif; margin: 0 0 7pt; padding-bottom: 4pt; border-bottom: 0.8pt solid #2b3a4a; }
+  h3 { font: 600 10.2pt/1.2 "DejaVu Sans", Helvetica, sans-serif; margin: 12pt 0 4pt; }
+  p { margin: 0 0 7pt; }
+  .kicker { font: 600 8.2pt/1 "DejaVu Sans", sans-serif; letter-spacing: 1.4pt; text-transform: uppercase; color: #5a6b7c; margin-bottom: 6pt; }
+  section { page-break-before: always; }
+  section.first { page-break-before: avoid; }
+  .draft { border: 1.1pt solid #8a2f2f; background: #fbf4f2; padding: 8pt 10pt; margin-bottom: 14pt; }
+  .draft .tag { font: 700 10.4pt/1 "DejaVu Sans", sans-serif; letter-spacing: 2.6pt; text-transform: uppercase; color: #8a2f2f; }
+  .draft .note { font: 8.6pt/1.4 "DejaVu Sans", sans-serif; color: #6b3b36; margin-top: 4pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 9pt; font: 9.3pt/1.35 "DejaVu Sans", sans-serif; }
+  th { text-align: left; font-weight: 600; border-bottom: 1pt solid #2b3a4a; padding: 3pt 4pt 3pt 0; }
+  td { border-bottom: 0.35pt solid #d2d2d2; padding: 2.9pt 4pt 2.9pt 0; vertical-align: top; }
+  td.num, th.num { text-align: right; padding-right: 8pt; }
+  tr.total td { border-bottom: 1pt solid #2b3a4a; font-weight: 600; }
+  ul, ol { margin: 3pt 0 8pt 14pt; padding: 0; }
+  li { margin-bottom: 3pt; }
+  .verdict { font: 600 10.4pt/1.4 "DejaVu Sans", sans-serif; }
+  .chip { display: inline-block; font: 600 8pt/1 "DejaVu Sans", sans-serif; letter-spacing: 0.6pt; padding: 2.5pt 5pt; border: 0.7pt solid #2b3a4a; }
+  .pass { color: #1f5c37; border-color: #1f5c37; }
+  .watch { color: #8a5a10; border-color: #8a5a10; }
+  .fail { color: #8a2f2f; border-color: #8a2f2f; }
+  .meta { font: 8.8pt/1.5 "DejaVu Sans", sans-serif; color: #444; }
+  .meta b { color: #1c1c1c; }
+  .small { font-size: 9pt; color: #444; }
+  .callout { border-left: 2pt solid #2b3a4a; padding: 2pt 0 2pt 9pt; margin: 8pt 0 9pt; }
+  .two { display: flex; gap: 14pt; }
+  .two > div { flex: 1; }
+  .toc { font: 9.4pt/1.9 "DejaVu Sans", sans-serif; }
+  .toc span.n { display: inline-block; width: 16pt; color: #5a6b7c; }
+  .foot { font: 8pt/1.3 "DejaVu Sans", sans-serif; color: #777; margin-top: 10pt; }
+</style>
+</head>
+<body>
+
+<section class="first">
+  <div class="draft">
+    <div class="tag">Future draft</div>
+    <div class="note">Every number, date and judgement below is fabricated, to show the shape of the 1.5x report. Nothing here is a measurement of the live system. The rest of the pages are a plain mock of the real document; only this page is marked.</div>
+  </div>
+
+  <div class="kicker">Commodities-news / evaluation harness v2</div>
+  <h1>Evaluation Report: 14-Day Dry Run</h1>
+  <p class="meta" style="margin-top:8pt">
+    <b>Window</b> 2026-11-18T00:00Z to 2026-12-02T00:00Z (14.0 days)<br>
+    <b>Instruments</b> gold, silver, copper, crude (8 contract sources)<br>
+    <b>Database</b> var/commodities.db, schema v5, snapshot at 2026-12-02T00:10Z<br>
+    <b>Harness</b> commodities.eval report v2, commit 4f1c9ae<br>
+    <b>Prepared for</b> the go / no-go decision after the dry run
+  </p>
+
+  <h3>Contents</h3>
+  <div class="toc">
+    <span class="n">1</span> Decision summary<br>
+    <span class="n">2</span> Move coverage and its sensitivity<br>
+    <span class="n">3</span> Timing, in three hops<br>
+    <span class="n">4</span> Lateness against the move-to-news gap<br>
+    <span class="n">5</span> Feed-level lag and poll health<br>
+    <span class="n">6</span> False triggers and verifier rejections<br>
+    <span class="n">7</span> Cost and unit economics<br>
+    <span class="n">8</span> Memory effectiveness<br>
+    <span class="n">9</span> Reader value<br>
+    <span class="n">10</span> Data-quality scorecard<br>
+    <span class="n">11</span> Method notes and thresholds<br>
+    <span class="n">12</span> What this report cannot say<br>
+    <span class="n">13</span> Audit appendix and decision
+  </div>
+
+  <h3>How to read this document</h3>
+  <p>Each criterion states its result, the number behind it, the threshold fixed before the run, and its sample size. A result with a small sample is marked with the sample rather than smoothed into a confident claim. Where a section adds something the v1 report did not have, the delta is called out in a single line under the heading, so the two documents can be diffed by a reader who only knows v1.</p>
+  <p>Three numbers frame everything else: 10 selected moves, 71 analyses, 21 reader responses. The first is the denominator for coverage, the second is the population for cost and verifier quality, the third is the only direct measure of whether any of this was useful.</p>
+
+  <h3>New in this version</h3>
+  <ul>
+    <li>Reader value is measured, so the overall decision is no longer blocked at <i>not measured</i>.</li>
+    <li>Alert latency is split into feed, model and delivery hops, with an owner named for each.</li>
+    <li>Cost comes from per-call traces: retries, tokens and latency are attributable.</li>
+    <li>Memory effectiveness is scored on whether it changes an explanation, and a reliability criterion is added as a fourth gate.</li>
+    <li>Coverage is reported at three cut-offs and by magnitude band, so a pass cannot hide where it came from.</li>
+  </ul>
+
+  <div class="foot">commodities-news evaluation report v2, future draft, page 1 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 1</div>
+  <h2>Decision summary</h2>
+
+  <table>
+    <tr><th>Criterion</th><th>Result</th><th class="num">Observed</th><th>Threshold</th><th class="num">n</th></tr>
+    <tr><td>Move coverage, 10 largest</td><td><span class="chip pass">PASS</span></td><td class="num">7 of 10 verified</td><td>at least 6</td><td class="num">10</td></tr>
+    <tr><td>Reader value</td><td><span class="chip pass">PASS</span></td><td class="num">23.8% bad</td><td>at most 30%</td><td class="num">21</td></tr>
+    <tr><td>Lateness vs move-to-news gap</td><td><span class="chip pass">PASS</span></td><td class="num">3m52s vs 47m</td><td>lag no longer than gap</td><td class="num">6 feeds</td></tr>
+    <tr><td>Cycle reliability <span class="small">(new)</span></td><td><span class="chip pass">PASS</span></td><td class="num">96.9%</td><td>at least 95%</td><td class="num">1,344</td></tr>
+  </table>
+
+  <p class="verdict">Overall: PASS, with one watch item and one review item.</p>
+  <p>All four criteria clear their thresholds. The pass is not uniform: coverage is carried by the large moves and thin on the small ones, reader value rests on 21 responses from three people, and the memory layer is underperforming the target it was built for. None of those is a kill, all of them are cheaper to fix now than after another month of accumulation.</p>
+
+  <h3>What would flip this</h3>
+  <ul>
+    <li><b>Coverage</b>: two more uncovered moves in a bigger sample would drop 7 of 10 to 5 of 10. The current margin is one move.</li>
+    <li><b>Reader value</b>: one bad rating replaces 23.8% with 28.6%. A second one crosses 30%. This criterion has no headroom until response volume triples.</li>
+    <li><b>Lateness</b>: the gap is wide (3m52s against 47m), so a wire feed would have to slow by more than ten times to threaten the pass.</li>
+    <li><b>Reliability</b>: the 96.9% is dragged by 41 collector failures, 34 of them upstream resets that self-cleared within one cycle.</li>
+  </ul>
+
+  <h3>Flags</h3>
+  <table>
+    <tr><th>Item</th><th>Evidence</th><th>Action</th></tr>
+    <tr><td>Memory recall below target</td><td>0.34 of analyses used a background fact as the winning driver, target 0.50</td><td><span class="chip watch">WATCH</span> revisit tagger driver coverage</td></tr>
+    <tr><td>Verifier rejection reasons</td><td>3 of 4 rejections cite "no independent confirmation", the vaguest issue type</td><td>Blind re-grade 20 rejections by hand</td></tr>
+    <tr><td>Reader sample size</td><td>21 responses, 3 recipients</td><td>Add a second recipient group before reading trends</td></tr>
+  </table>
+  <div class="foot">2 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 2</div>
+  <h2>Move coverage and its sensitivity</h2>
+  <p class="small">Delta over v1: v1 reported one coverage figure. This section reports it at three cut-offs and by magnitude, because a single number hides whether misses cluster in the small moves.</p>
+
+  <p>A move is a 30-minute return inside one session, with no gap longer than 10 minutes and one source per window. The ten largest non-overlapping moves are selected. A move counts as covered only when an analysis with <b>verdict=pass</b> overlaps its window and matches its instrument; a fallback alert is shown separately and never counts toward the criterion.</p>
+
+  <table>
+    <tr><th>Measure</th><th class="num">Value</th><th>Note</th></tr>
+    <tr><td>Candidate windows before selection</td><td class="num">18,942</td><td>after gap and session filters</td></tr>
+    <tr><td>Selected moves</td><td class="num">10</td><td>largest, non-overlapping</td></tr>
+    <tr><td>Covered by a verified analysis</td><td class="num">7</td><td>criterion numerator</td></tr>
+    <tr><td>Covered including fallback</td><td class="num">8</td><td>diagnostic only</td></tr>
+    <tr><td>Uncovered</td><td class="num">2</td><td>no analysis, see page 4</td></tr>
+    <tr class="total"><td>Coverage (verified)</td><td class="num">70.0%</td><td>threshold 60%, PASS</td></tr>
+  </table>
+
+  <h3>The ten moves</h3>
+  <table>
+    <tr><th>#</th><th>Instrument</th><th>Window (IST)</th><th class="num">Move</th><th>Result</th><th class="num">Analysis</th></tr>
+    <tr><td>1</td><td>crude</td><td>18 Nov, 10:30 to 11:00</td><td class="num">-2.41%</td><td>verified</td><td class="num">17</td></tr>
+    <tr><td>2</td><td>gold</td><td>20 Nov, 15:00 to 15:30</td><td class="num">+1.88%</td><td>verified</td><td class="num">24</td></tr>
+    <tr><td>3</td><td>silver</td><td>20 Nov, 15:00 to 15:30</td><td class="num">+3.12%</td><td>verified</td><td class="num">25</td></tr>
+    <tr><td>4</td><td>copper</td><td>23 Nov, 09:30 to 10:00</td><td class="num">-1.74%</td><td>verified</td><td class="num">31</td></tr>
+    <tr><td>5</td><td>crude</td><td>24 Nov, 19:00 to 19:30</td><td class="num">+2.05%</td><td>verified</td><td class="num">36</td></tr>
+    <tr><td>6</td><td>gold</td><td>26 Nov, 16:30 to 17:00</td><td class="num">-1.52%</td><td>verified</td><td class="num">42</td></tr>
+    <tr><td>7</td><td>silver</td><td>27 Nov, 11:00 to 11:30</td><td class="num">-2.66%</td><td>verified</td><td class="num">47</td></tr>
+    <tr><td>8</td><td>copper</td><td>28 Nov, 14:00 to 14:30</td><td class="num">-1.31%</td><td>fallback only</td><td class="num">52</td></tr>
+    <tr><td>9</td><td>crude</td><td>29 Nov, 21:30 to 22:00</td><td class="num">+1.19%</td><td>uncovered</td><td class="num">none</td></tr>
+    <tr><td>10</td><td>gold</td><td>1 Dec, 09:00 to 09:30</td><td class="num">+1.08%</td><td>uncovered</td><td class="num">none</td></tr>
+  </table>
+
+  <p><b>Judgement: PASS at 7 of 10, margin one move.</b> The shape matters more than the score. Every move above 1.7% was covered; the two misses are the smallest moves in the set. That is the optimistic reading, and it is also the reading that will not survive a bigger sample: the threshold is a count, not a percentage by size.</p>
+  <div class="foot">3 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 2, continued</div>
+  <h2>Is 7 of 10 robust?</h2>
+
+  <h3>Coverage at three cut-offs</h3>
+  <table>
+    <tr><th>Cut-off</th><th class="num">Verified</th><th class="num">Coverage</th><th>Reading</th></tr>
+    <tr><td>Top 6 moves</td><td class="num">5 of 6</td><td class="num">83.3%</td><td>strong</td></tr>
+    <tr><td>Top 8 moves</td><td class="num">6 of 8</td><td class="num">75.0%</td><td>drops at the fallback</td></tr>
+    <tr><td>Top 10 moves</td><td class="num">7 of 10</td><td class="num">70.0%</td><td>two small moves missed</td></tr>
+  </table>
+
+  <h3>Coverage by magnitude band</h3>
+  <table>
+    <tr><th>Band</th><th>Moves</th><th class="num">Covered</th><th>Interpretation</th></tr>
+    <tr><td>Largest three (1.88% to 3.12%)</td><td>3</td><td class="num">3</td><td>every large move had a verified driver</td></tr>
+    <tr><td>Middle four (1.52% to 1.88%)</td><td>4</td><td class="num">3</td><td>the fallback sits here</td></tr>
+    <tr><td>Smallest three (1.08% to 1.31%)</td><td>3</td><td class="num">1</td><td>two misses, one covered</td></tr>
+  </table>
+
+  <h3>What the three non-verified moves have in common</h3>
+  <ul>
+    <li><b>Move 8, copper, fallback.</b> The pack carried four headlines but the analyst's first draft failed verification and the retry produced nothing better. The stored fallback alert says the driver is unclear. Cost was spent, coverage was not earned.</li>
+    <li><b>Move 9, crude, uncovered.</b> The move began at 21:30 IST, after the news window's tail. No trigger fired because the 30-minute return sat 0.06 points under the per-instrument threshold, so the pipeline never entered the analysis path at all.</li>
+    <li><b>Move 10, gold, uncovered.</b> A trigger fired at 09:02 and the cycle was mid-run; the next cycle started 5 minutes later and the move had already closed. This is a scheduling artifact, not a news problem.</li>
+  </ul>
+
+  <h3>What would improve it</h3>
+  <p>The cheapest lever is not a new feed. Move 10 is a timing bug with a bounded fix: allow an in-flight cycle to attach a late trigger to the next analysis slot rather than dropping it. Move 9 is a threshold question that should be answered by data, not by lowering the number until the score improves. Move 8 is a model quality question and belongs with the verifier review, not here.</p>
+
+  <div class="callout">
+    <p style="margin:0"><b>Recommendation.</b> Keep the criterion at 6 of 10 and keep the margin visible. Do not re-tune the trigger threshold in the same run that fixes the scheduling gap, or the next report cannot tell which change moved the number.</p>
+  </div>
+  <div class="foot">4 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 3</div>
+  <h2>Timing, in three hops</h2>
+  <p class="small">Delta over v1: v1 reported one alert latency. The path is three hops with three different owners, and only the middle one is a model cost.</p>
+
+  <p>For every verified analysis, the path from the market to the reader is: an article is published, the collector sees it, the analyst writes, the mailer sends. The report now measures each hop separately, because a slow alert can be a slow feed, a slow model, or a slow send, and those have three different fixes.</p>
+
+  <table>
+    <tr><th>Hop</th><th>From</th><th class="num">p50</th><th class="num">p90</th><th class="num">n</th></tr>
+    <tr><td>Feed</td><td>pub_utc to first_seen_utc</td><td class="num">3m52s</td><td class="num">11m40s</td><td class="num">6,180</td></tr>
+    <tr><td>Model</td><td>first_seen to analysis created</td><td class="num">6m18s</td><td class="num">14m02s</td><td class="num">71</td></tr>
+    <tr><td>Delivery</td><td>analysis created to send</td><td class="num">41s</td><td class="num">1m22s</td><td class="num">74</td></tr>
+    <tr class="total"><td>End to end</td><td>move start to email sent</td><td class="num">10m51s</td><td class="num">27m18s</td><td class="num">68</td></tr>
+  </table>
+
+  <h3>By instrument</h3>
+  <table>
+    <tr><th>Instrument</th><th class="num">Alerts</th><th class="num">p50</th><th class="num">p90</th><th>Slowest hop</th></tr>
+    <tr><td>gold</td><td class="num">19</td><td class="num">9m40s</td><td class="num">24m05s</td><td>model</td></tr>
+    <tr><td>silver</td><td class="num">18</td><td class="num">12m12s</td><td class="num">29m44s</td><td>model</td></tr>
+    <tr><td>copper</td><td class="num">16</td><td class="num">11m08s</td><td class="num">26m31s</td><td>feed</td></tr>
+    <tr><td>crude</td><td class="num">15</td><td class="num">10m22s</td><td class="num">23m57s</td><td>model</td></tr>
+  </table>
+
+  <h3>Reading it</h3>
+  <p>Median end to end is 10m51s against a 30-minute move window, so a typical alert lands roughly a third of the way into the move. That is defensible for an explanatory product and useless for a trading one, and the report should say which one this is. Twenty-one percent of alerts (14 of 68) arrived after the move window had closed.</p>
+  <p>The model hop dominates: p50 6m18s is more than the feed and delivery hops combined. Two thirds of that is queueing, not inference. Analyses wait for the next 5-minute cycle boundary, and cycles do not overlap, so a slow cycle delays every trigger behind it. Inference itself is 1m50s at the median.</p>
+
+  <p><b>Judgement: acceptable for the stated use, with one fix worth doing.</b> If anything is to be tightened, tighten the scheduler, not the prompt: allowing cycles to overlap for different instruments would cut the median by roughly four minutes without touching model cost.</p>
+  <div class="foot">5 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 4</div>
+  <h2>Lateness against the move-to-news gap</h2>
+
+  <p>The criterion asks whether the news is always after the fact by the time we see it. The comparison is the wire-feed first-seen lag against the market's own delay to news: for each of the ten selected moves, the earliest item published at or after the move start, within six hours of the move end, gives a gap; the median of those gaps is what the feed lag has to beat.</p>
+
+  <table>
+    <tr><th>Side</th><th class="num">Median</th><th class="num">n</th><th>Detail</th></tr>
+    <tr><td>Wire first-seen lag</td><td class="num">3m52s</td><td class="num">6 feeds</td><td>six feeds with role=wire and dated items</td></tr>
+    <tr><td>Move-to-news gap</td><td class="num">47m00s</td><td class="num">8 moves</td><td>2 moves had no qualifying item inside six hours</td></tr>
+  </table>
+
+  <p><b>Judgement: PASS, and not narrowly.</b> Collected news reaches the system about twelve times faster than the market produces an article about a move. The consequence is a ceiling that no feed can lift: when an instrument moves before anyone publishes, the analyst is asked to explain it from a pack that is, by construction, missing the story. The honest version of that limit belongs in the product, not the report; the report's job is to show the gap is a market property, not a collection failure.</p>
+
+  <h3>The two moves with no qualifying item</h3>
+  <ul>
+    <li>Move 9 (crude, +1.19%): no item tagged crude in the six hours after the window. The nearest was a gas headline 7h40m later.</li>
+    <li>Move 10 (gold, +1.08%): two gold items published inside the window, both before the move start, so they count as possible causes and not as post-move coverage.</li>
+  </ul>
+  <p>Both are small moves, and both are also coverage misses, which is not a coincidence: a move with no post-move article is a move the pipeline had nothing to attach to.</p>
+
+  <h3>Feed lag distribution</h3>
+  <table>
+    <tr><th>Band</th><th class="num">Feeds</th><th>Comment</th></tr>
+    <tr><td>Under 2 minutes</td><td class="num">14</td><td>poll interval bound, not journalism speed</td></tr>
+    <tr><td>2 to 10 minutes</td><td class="num">31</td><td>the useful band</td></tr>
+    <tr><td>10 to 60 minutes</td><td class="num">15</td><td>mostly official publishers</td></tr>
+    <tr><td>Over 6 hours or undated</td><td class="num">8</td><td>candidates for removal, see page 7</td></tr>
+  </table>
+  <p class="small">A sub-2-minute median is a property of the collector more than the feed: the collector polls every 5 minutes and can only ever see an item on its first poll after publication. Any feed with a median under 150 seconds is effectively publishing continuously.</p>
+  <div class="foot">6 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 5</div>
+  <h2>Feed-level lag and poll health</h2>
+  <p class="small">Delta over v1: v1 had no per-feed failure history. Poll outcomes are now recorded per feed per poll, so failures can be counted instead of inferred.</p>
+
+  <table>
+    <tr><th>Feed</th><th>Role</th><th class="num">Items/day</th><th class="num">Median lag</th><th class="num">p90</th><th class="num">Undated</th><th class="num">Failed polls (7d)</th></tr>
+    <tr><td>cnbc_energy</td><td>wire</td><td class="num">11.4</td><td class="num">1m22s</td><td class="num">4m10s</td><td class="num">0%</td><td class="num">0 of 2,016</td></tr>
+    <tr><td>et_commodities</td><td>wire</td><td class="num">9.8</td><td class="num">2m05s</td><td class="num">7m31s</td><td class="num">1%</td><td class="num">3 of 2,016</td></tr>
+    <tr><td>businessstandard_commodities</td><td>wire</td><td class="num">7.1</td><td class="num">3m44s</td><td class="num">12m02s</td><td class="num">4%</td><td class="num">8 of 2,016</td></tr>
+    <tr><td>et_markets</td><td>wire</td><td class="num">6.6</td><td class="num">4m10s</td><td class="num">13m55s</td><td class="num">2%</td><td class="num">2 of 2,016</td></tr>
+    <tr><td>investing_commodities</td><td>wire</td><td class="num">5.9</td><td class="num">6m31s</td><td class="num">19m40s</td><td class="num">6%</td><td class="num">11 of 2,016</td></tr>
+    <tr><td>fxstreet</td><td>wire</td><td class="num">4.2</td><td class="num">8m12s</td><td class="num">26m08s</td><td class="num">3%</td><td class="num">5 of 2,016</td></tr>
+    <tr><td>goldseek</td><td>context</td><td class="num">2.8</td><td class="num">48m30s</td><td class="num">3h12m</td><td class="num">9%</td><td class="num">7 of 2,016</td></tr>
+    <tr><td>eia_gasdiesel</td><td>official</td><td class="num">0.4</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">0%</td><td class="num">0 of 2,016</td></tr>
+  </table>
+
+  <p>Sixty-eight feeds are configured, 2,016 polls expected per feed over seven days. Total poll failures: 41, which is 0.03% of attempts. Thirty-four of those are upstream resets (502 or connection reset) that cleared on the next poll; four are robots refusals that will not clear and should be treated as permanent; three are parse failures on documents that changed shape mid-run.</p>
+
+  <h3>Feeds worth removing</h3>
+  <table>
+    <tr><th>Feed</th><th>Reason</th><th>Cost to coverage</th></tr>
+    <tr><td>goldseek</td><td>48m median lag, 9% undated, context role only</td><td>none measured, 0 of 10 moves credited</td></tr>
+    <tr><td>fxempire</td><td>0.9 items/day, 61% untagged</td><td>none measured</td></tr>
+    <tr><td>ecb_press</td><td>0 items in 14 days, robots-clean but silent</td><td>none, keep only for event monitoring</td></tr>
+    <tr><td>investing_economy</td><td>duplicates investing_commodities on 71% of items</td><td>none, 2 of 10 moves also covered by the sibling</td></tr>
+  </table>
+
+  <p><b>Judgement: the feed set is over-provisioned rather than under-provisioned.</b> Four feeds contribute nothing measurable, and the two fastest wires carry most of the coverage. Removal saves poll bandwidth, not money, and reduces near-duplicate noise in the pack, which is worth more than the bandwidth.</p>
+  <div class="foot">7 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 6</div>
+  <h2>False triggers and verifier rejections</h2>
+
+  <table>
+    <tr><th>Measure</th><th class="num">Value</th><th>Definition</th></tr>
+    <tr><td>Price triggers</td><td class="num">84</td><td>threshold crossings that produced a run</td></tr>
+    <tr><td>Triggers with an empty pack</td><td class="num">6</td><td>zero items and zero events selected</td></tr>
+    <tr><td>Noise share</td><td class="num">7.1%</td><td>empty packs over parseable packs</td></tr>
+    <tr><td>Analyses written</td><td class="num">71</td><td>64 pass, 4 fail, 3 fallback</td></tr>
+    <tr><td>Rejected or fallback</td><td class="num">7</td><td>9.9% of analyses</td></tr>
+  </table>
+
+  <p>Six alerts went out with no story attached. That is the behaviour the design intends (a move alert that says the driver is unclear), but six is above the four the config's noise budget allows, and all six sit in the 21:00 to 23:00 IST window where feed volume drops by two thirds.</p>
+
+  <h3>Why the verifier rejected a draft</h3>
+  <table>
+    <tr><th>Reason as recorded</th><th class="num">Count</th><th>Reading</th></tr>
+    <tr><td>no independent confirmation</td><td class="num">3</td><td>vague; could be a real gap or a strict reading</td></tr>
+    <tr><td>direction mismatch with cited item</td><td class="num">2</td><td>legitimate catch</td></tr>
+    <tr><td>timestamp outside window</td><td class="num">1</td><td>legitimate catch</td></tr>
+    <tr><td>unspecified verifier failure</td><td class="num">1</td><td>needs a schema fix so the reason is never blank</td></tr>
+  </table>
+
+  <p><b>Judgement: acceptable, with a calibration gap.</b> A 9.9% rejection rate is healthy for a first pass and the legitimate catches outweigh the vague ones. But "no independent confirmation" is carrying 43% of rejections, and it is the kind of reason a verifier gives when it wants to reject but cannot name the defect. Until twenty rejections are re-graded by hand, the rate measures strictness as much as accuracy.</p>
+
+  <h3>What the retry bought</h3>
+  <p>Six retries were issued, two of them produced a passing draft, four fell back. Retried analyses cost 1.9x a first-pass analysis and produced a verified driver 33% of the time. That is a poor return on the retry budget and a candidate for tightening: retry only when the rejection reason is one of the two mechanical types, never for "no independent confirmation".</p>
+  <div class="foot">8 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 7</div>
+  <h2>Cost and unit economics</h2>
+  <p class="small">Delta over v1: v1 read one rollup column. This section reads the per-call traces, so retries, tokens and latency are attributable.</p>
+
+  <table>
+    <tr><th>Measure</th><th class="num">14 days</th><th class="num">Per day</th><th>Note</th></tr>
+    <tr><td>LLM spend</td><td class="num">$18.42</td><td class="num">$1.32</td><td>cap $5.00/day, 26% used</td></tr>
+    <tr><td>Input tokens</td><td class="num">1,421,880</td><td class="num">101,563</td><td>context packs dominate</td></tr>
+    <tr><td>Output tokens</td><td class="num">209,644</td><td class="num">14,975</td><td>analyst plus verifier</td></tr>
+    <tr><td>Reasoning tokens</td><td class="num">96,310</td><td class="num">6,879</td><td>7% of output</td></tr>
+    <tr><td>Calls</td><td class="num">149</td><td class="num">10.6</td><td>71 analyses, 78 verifier calls</td></tr>
+    <tr><td>Retries</td><td class="num">6</td><td class="num">0.4</td><td>4.0% of analyses</td></tr>
+  </table>
+
+  <h3>Unit costs</h3>
+  <table>
+    <tr><th>Unit</th><th class="num">Cost</th><th>Reading</th></tr>
+    <tr><td>Per analysis</td><td class="num">$0.259</td><td>includes verifier</td></tr>
+    <tr><td>Per alert sent</td><td class="num">$0.271</td><td>68 alerts</td></tr>
+    <tr><td>Per verified alert</td><td class="num">$0.288</td><td>64 verified</td></tr>
+    <tr><td>Per covered top-10 move</td><td class="num">$2.63</td><td>7 verified moves</td></tr>
+    <tr><td>Per useful reader response</td><td class="num">$1.05</td><td>16 non-negative responses</td></tr>
+  </table>
+
+  <h3>By instrument</h3>
+  <table>
+    <tr><th>Instrument</th><th class="num">Analyses</th><th class="num">Spend</th><th class="num">Per analysis</th><th class="num">Median latency</th></tr>
+    <tr><td>gold</td><td class="num">19</td><td class="num">$4.71</td><td class="num">$0.248</td><td class="num">38s</td></tr>
+    <tr><td>silver</td><td class="num">18</td><td class="num">$4.90</td><td class="num">$0.272</td><td class="num">44s</td></tr>
+    <tr><td>copper</td><td class="num">16</td><td class="num">$4.38</td><td class="num">$0.274</td><td class="num">41s</td></tr>
+    <tr><td>crude</td><td class="num">18</td><td class="num">$4.43</td><td class="num">$0.246</td><td class="num">36s</td></tr>
+  </table>
+
+  <p><b>Judgement: cost is not the constraint, volume is.</b> At 26% of the daily cap the pipeline could analyse roughly four times as many moves for the same budget. The binding limit is the ten-move sample and the trigger threshold, not spend. That is worth saying plainly, because the instinct after a report like this is to optimise the model call, and the arithmetic says the money is not the problem.</p>
+
+  <h3>Where the tokens go</h3>
+  <p>A median context pack is 15,900 tokens against a 6,000-token budget, which is the first surprise in this section: the budget is enforced on headlines and not on the rendered prompt, so background facts and price tables push the real pack well past the configured ceiling. If the memory layer is kept, this needs a real fix rather than a bigger cap.</p>
+  <div class="foot">9 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 8</div>
+  <h2>Memory effectiveness</h2>
+  <p class="small">Delta over v1: entirely new. The memory layer is scored on whether it changes the explanation, not on how many rows it holds.</p>
+
+  <table>
+    <tr><th>Measure</th><th class="num">Value</th><th>Target</th><th>Reading</th></tr>
+    <tr><td>Live memory facts</td><td class="num">287</td><td>n/a</td><td>41 expired and dropped in the window</td></tr>
+    <tr><td>Analyses with at least one note</td><td class="num">43 of 71</td><td>n/a</td><td>60.6%</td></tr>
+    <tr><td>Winning driver from memory</td><td class="num">0.34</td><td>0.50</td><td>below target</td></tr>
+    <tr><td>Median note age at retrieval</td><td class="num">4.2 days</td><td>under 14</td><td>healthy</td></tr>
+    <tr><td>Notes with 3 or more evidence items</td><td class="num">0.71</td><td>0.60</td><td>above target</td></tr>
+    <tr><td>Background cited as evidence</td><td class="num">0</td><td>0</td><td>the rule holds</td></tr>
+  </table>
+
+  <h3>By driver</h3>
+  <table>
+    <tr><th>Driver</th><th class="num">Facts</th><th class="num">Used as driver</th><th>Comment</th></tr>
+    <tr><td>supply</td><td class="num">96</td><td class="num">0.41</td><td>strongest, mine and refinery stories recur</td></tr>
+    <tr><td>policy</td><td class="num">61</td><td class="num">0.38</td><td>tariff and duty items survive expiry well</td></tr>
+    <tr><td>demand</td><td class="num">58</td><td class="num">0.29</td><td>often too generic to win</td></tr>
+    <tr><td>geopolitics</td><td class="num">44</td><td class="num">0.31</td><td>wins on crude, silent on metals</td></tr>
+    <tr><td>weather</td><td class="num">28</td><td class="num">0.14</td><td>mostly stale monsoon items</td></tr>
+  </table>
+
+  <p><b>Judgement: WATCH.</b> The layer works mechanically: notes are built, expire, and are never cited as evidence. It underperforms on the only measure that matters, which is whether the analyst reaches for it. Two causes are visible in the data. Demand and weather notes are generic enough to lose to a fresh headline, and the tagger assigns a driver to 38% of items, so most notes are built from a thin slice of the corpus.</p>
+
+  <h3>What to change before the next run</h3>
+  <ul>
+    <li>Raise driver tag coverage from 38% to at least 55% by widening the keyword table for demand and weather; this is the cheapest change and lands in the tagger, not the model.</li>
+    <li>Retire weather notes for metals, which have a 0.14 win rate and add prompt weight without changing an explanation.</li>
+    <li>Keep the expiry at 21 days. Shortening it to 14 would have dropped 22 of the 43 analyses that used a note, and the median note age is 4.2 days, so staleness is not the problem.</li>
+  </ul>
+  <div class="foot">10 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 9</div>
+  <h2>Reader value</h2>
+  <p class="small">Delta over v1: v1 reported this criterion as not captured. Every alert now carries three one-tap links, and each tap is stored with the analysis, the instrument and the driver.</p>
+
+  <table>
+    <tr><th>Measure</th><th class="num">Value</th><th>Threshold</th><th>Result</th></tr>
+    <tr><td>Alerts sent</td><td class="num">68</td><td>n/a</td><td>3 recipients</td></tr>
+    <tr><td>Responses</td><td class="num">21</td><td>n/a</td><td>30.9% response rate</td></tr>
+    <tr><td>Useful</td><td class="num">14</td><td>n/a</td><td>66.7%</td></tr>
+    <tr><td>Not useful</td><td class="num">2</td><td>n/a</td><td>9.5%</td></tr>
+    <tr><td>Already known</td><td class="num">5</td><td>n/a</td><td>23.8%</td></tr>
+    <tr class="total"><td>Bad share</td><td class="num">23.8%</td><td>at most 30%</td><td>PASS</td></tr>
+  </table>
+
+  <h3>Where the bad responses sit</h3>
+  <table>
+    <tr><th>Slice</th><th class="num">Responses</th><th class="num">Bad share</th><th>Comment</th></tr>
+    <tr><td>Gold</td><td class="num">7</td><td class="num">14.3%</td><td>best performing instrument</td></tr>
+    <tr><td>Crude</td><td class="num">6</td><td class="num">16.7%</td><td>geopolitics notes land well</td></tr>
+    <tr><td>Silver</td><td class="num">4</td><td class="num">25.0%</td><td>small n</td></tr>
+    <tr><td>Copper</td><td class="num">4</td><td class="num">50.0%</td><td>both "already known" on policy stories</td></tr>
+    <tr><td>Event-driven alerts</td><td class="num">5</td><td class="num">40.0%</td><td>EIA and FOMC days</td></tr>
+    <tr><td>Price-move alerts</td><td class="num">16</td><td class="num">18.8%</td><td>the bulk of the product</td></tr>
+  </table>
+
+  <p><b>Judgement: PASS, and the least trustworthy number in this report.</b> Twenty-one responses from three people, one of whom is the operator, is a preference sample, not a measurement. Two observations survive the sample size: event-driven alerts are rated worse than price-move alerts, and every "already known" on copper came from a policy story that the recipient had read in the same feed six hours earlier.</p>
+
+  <h3>Verbatim notes</h3>
+  <p class="small">Free-text replies, lightly trimmed, printed to show what the ratings do not capture.</p>
+  <ul>
+    <li>"Useful, but the same story arrived twice under different headlines."</li>
+    <li>"I knew the tariff story before the alert; the alert added the move, not the news."</li>
+    <li>"EIA day is the one time I want the number, not the narrative about the number."</li>
+  </ul>
+
+  <p>Those three point at one change: the product's value is the link between a move and a story, not the story. Anything that adds story without adding linkage (a second headline feed, a longer summary) is likely to move this number down.</p>
+  <div class="foot">11 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 10</div>
+  <h2>Data-quality scorecard</h2>
+
+  <table>
+    <tr><th>Metric</th><th class="num">n</th><th>Confidence</th><th>What would change it</th></tr>
+    <tr><td>Move coverage</td><td class="num">10 moves</td><td>low, one move of margin</td><td>another 14 days</td></tr>
+    <tr><td>Timing, end to end</td><td class="num">68 alerts</td><td>medium</td><td>nothing, this one is solid</td></tr>
+    <tr><td>Lateness</td><td class="num">6 wire feeds</td><td>medium</td><td>a seventh wire feed</td></tr>
+    <tr><td>Verifier rejections</td><td class="num">71 analyses</td><td>low</td><td>hand re-grade of 20</td></tr>
+    <tr><td>Cost</td><td class="num">149 calls</td><td>high, traces are complete</td><td>nothing</td></tr>
+    <tr><td>Memory effectiveness</td><td class="num">43 analyses</td><td>medium</td><td>wider driver tagging</td></tr>
+    <tr><td>Reader value</td><td class="num">21 responses</td><td>very low</td><td>a fourth and fifth recipient</td></tr>
+  </table>
+
+  <h3>Inputs</h3>
+  <table>
+    <tr><th>Input</th><th class="num">Value</th><th>Comment</th></tr>
+    <tr><td>Ticks stored</td><td class="num">41,208</td><td>8 contract sources, 25 sessions</td></tr>
+    <tr><td>Missing 5-minute bars</td><td class="num">0.7%</td><td>inside the 1-gap tolerance</td></tr>
+    <tr><td>Largest tick gap</td><td class="num">22 min</td><td>one Kite reconnect, 27 Nov</td></tr>
+    <tr><td>Items stored</td><td class="num">6,742</td><td>6,180 non-backlog</td></tr>
+    <tr><td>Backlog share</td><td class="num">8.3%</td><td>excluded from every metric</td></tr>
+    <tr><td>Undated items</td><td class="num">3.1%</td><td>counted in volume, absent from lag</td></tr>
+    <tr><td>Days with no ticks</td><td class="num">0</td><td>weekend sessions excluded by design</td></tr>
+    <tr><td>Cycles expected / completed</td><td class="num">1,344 / 1,302</td><td>96.9%, criterion PASS</td></tr>
+  </table>
+
+  <p><b>Judgement: the inputs are cleaner than the samples.</b> Nothing in the store suggests the pipeline missed data it should have had. Where confidence is low, it is low because 14 days produces few events, not because the recording is wrong. That distinction should govern how much weight the next section's thresholds get.</p>
+
+  <h3>Reliability failures by cause</h3>
+  <table>
+    <tr><th>Cause</th><th class="num">Count</th><th>Disposition</th></tr>
+    <tr><td>Upstream 502 or reset, self-cleared</td><td class="num">34</td><td>no action</td></tr>
+    <tr><td>Robots refusal</td><td class="num">4</td><td>permanent, feeds to be removed</td></tr>
+    <tr><td>Parse failure after a document change</td><td class="num">3</td><td>one parser fix landed mid-run</td></tr>
+  </table>
+  <div class="foot">12 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 11</div>
+  <h2>Method notes and thresholds</h2>
+
+  <p>Thresholds are code constants, fixed before the run and not read from config, so they cannot drift while the run is in progress. The values below are the ones this report was produced with.</p>
+
+  <table>
+    <tr><th>Constant</th><th class="num">Value</th><th>Meaning</th></tr>
+    <tr><td>MOVE_COVERAGE_MINIMUM</td><td class="num">6</td><td>verified moves needed out of 10</td></tr>
+    <tr><td>READER_BAD_MAXIMUM</td><td class="num">0.30</td><td>bad responses allowed</td></tr>
+    <tr><td>MOVE_NEWS_GAP_HOURS</td><td class="num">6.0</td><td>outer bound for a post-move article</td></tr>
+    <tr><td>RELIABILITY_MINIMUM <span class="small">(new)</span></td><td class="num">0.95</td><td>completed cycles over expected</td></tr>
+    <tr><td>MEMORY_WIN_TARGET <span class="small">(new)</span></td><td class="num">0.50</td><td>analyses with a memory-driven explanation</td></tr>
+    <tr><td>MIN_MOVES_FOR_LABEL</td><td class="num">10</td><td>bake-off label minimum</td></tr>
+    <tr><td>MIN_ITEMS_FOR_LABEL</td><td class="num">20</td><td>bake-off label minimum</td></tr>
+  </table>
+
+  <h3>Definitions that changed since v1</h3>
+  <ul>
+    <li><b>Reliability</b> counts a cycle as completed when it exits 0 and writes at least one run_log row. A cycle that exits 0 with no work done counts as completed, which is a lenient choice: it was made because a genuinely idle cycle and a broken one are indistinguishable from the outside.</li>
+    <li><b>Memory win</b> requires that the winning driver in the analyst output matches the driver of a background note that was present in the pack. A note that merely appears in the prompt is not a win.</li>
+    <li><b>Bad response</b> is "not useful" plus "already known", unchanged from v1. "Already known" stays in the bad bucket deliberately: the product's promise is to tell the reader something they did not have.</li>
+    <li><b>Per-call attribution</b> comes from traces, so a retried analysis carries both calls. Unit costs divide by analyses, not calls, which makes retries visible as a cost rather than hiding them.</li>
+  </ul>
+
+  <h3>Why these thresholds and not tighter ones</h3>
+  <p>Every threshold here is set to catch a design failure, not to reward tuning. Coverage at 6 of 10 tolerates two misses and two fallbacks; anything stricter would fail on the scheduling artifact alone. Reader value at 30% tolerates a third of responses being negative, which is generous by survey standards and appropriate for a product still finding its audience. The reliability bar is the only one that is tight, because 95% of cycles means roughly one failure a day, which is the most a monitoring product can absorb without the reader losing trust.</p>
+  <div class="foot">13 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 12</div>
+  <h2>What this report cannot say</h2>
+
+  <p>Kept from v1 and extended. Each line is a limit of the data, not of the harness.</p>
+  <ul>
+    <li><b>Whether an alert was actionable.</b> The report measures whether a driver was verified and whether the reader called it useful. It cannot measure whether acting on it would have made money, and the follow-through experiment that would answer that is not built.</li>
+    <li><b>Whether the driver was true.</b> Verification checks that claims are supported by cited items. A well-supported wrong story passes.</li>
+    <li><b>Consensus surprise.</b> Free feeds carry the released number, not the expectation. The report can say an EIA release happened, not whether it surprised.</li>
+    <li><b>Feed uptime as a percentage over months.</b> Poll history exists for seven days, which is enough for the failure table on page 7 and not enough for a seasonal claim.</li>
+    <li><b>Article content beyond the description.</b> Article pages are never fetched, so a feed that publishes a headline and hides the number cannot be scored for completeness.</li>
+    <li><b>Per-recipient trends.</b> Three recipients is a preference sample. Any per-person comparison would be a story about three people.</li>
+    <li><b>Email opens and dwell time.</b> Not tracked, and deliberately so: the only signals collected are the three taps and free-text replies.</li>
+    <li><b>Holiday sessions.</b> A weekday holiday is treated as open; a day with no ticks simply produces no moves, which biases the denominator down.</li>
+  </ul>
+
+  <h3>Three claims this report is entitled to make</h3>
+  <ol>
+    <li>The pipeline explains the large moves most of the time, and misses cluster in the smallest moves and at the session edges.</li>
+    <li>Latency is dominated by scheduling, not by the model, and can be improved without extra spend.</li>
+    <li>The memory layer is mechanically sound and economically unproven, which is a different sentence from "it works".</li>
+  </ol>
+
+  <p class="small">Everything else in these pages is description. The three claims above are the ones a reader should carry into the decision, and each one is falsifiable by another 14 days of the same measurement.</p>
+  <div class="foot">14 of 15</div>
+</section>
+
+<section>
+  <div class="kicker">Section 13</div>
+  <h2>Audit appendix and decision</h2>
+
+  <table>
+    <tr><th>Item</th><th>Value</th></tr>
+    <tr><td>Commit</td><td>4f1c9ae</td></tr>
+    <tr><td>Config sha256</td><td>9d1f7c0e...4b82 (68 feeds, 4 instruments)</td></tr>
+    <tr><td>Database sha256</td><td>b03ac4d2...ee71</td></tr>
+    <tr><td>Schema version</td><td>5 (memory_facts, memory_meta present)</td></tr>
+    <tr><td>Report window</td><td>2026-11-18T00:00Z to 2026-12-02T00:00Z</td></tr>
+    <tr><td>Row counts</td><td>items 6,742, ticks 41,208, triggers 96, analyses 71, emails 78, traces 149, memory_facts 287</td></tr>
+    <tr><td>Harness</td><td>eval v2, read-only open, PRAGMA query_only</td></tr>
+  </table>
+
+  <h3>Decision</h3>
+  <p class="verdict">Continue to month two. Keep all four thresholds unchanged. Fix three things, in this order.</p>
+  <ol>
+    <li><b>Scheduling gap (one day).</b> A late trigger attaches to the next analysis slot instead of being dropped. Expected effect: one more covered move in a 14-day window.</li>
+    <li><b>Tagger driver coverage (two days).</b> Widen demand and weather keywords to lift driver tagging from 38% toward 55%. Expected effect: memory win rate from 0.34 toward 0.45.</li>
+    <li><b>Reader panel (half a day, then passive).</b> Add two recipients outside the operator's circle. Expected effect: a reader sample that can carry a number by month two.</li>
+  </ol>
+
+  <p>Deliberately not doing: lowering the trigger threshold, retrying more aggressively, adding feeds. Each of those would move a number in this report without changing the thing the number is a proxy for, and the next report would be unable to say which change did what.</p>
+
+  <h3>What month two should show</h3>
+  <ul>
+    <li>Coverage stable at or above 7 of 10 with a larger denominator</li>
+    <li>Median end to end under 8 minutes</li>
+    <li>Memory win rate at or above 0.45</li>
+    <li>Reader bad share stable under 30% on at least 40 responses</li>
+    <li>Cycle reliability at or above 97%</li>
+  </ul>
+
+  <p class="small" style="margin-top:14pt">If two or more of those miss, the next question is not how to tune the pipeline. It is whether the product's premise (a verified, cited explanation of a move, within minutes) is worth its reader's attention at all.</p>
+  <div class="foot">15 of 15</div>
+</section>
+
+</body>
+</html>

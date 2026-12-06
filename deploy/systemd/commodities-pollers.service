@@ -1,0 +1,30 @@
+# commodities-pollers.service -- two-minute EIA release poller.
+#
+# Only the EIA weekly petroleum poller runs here.  `--due` still checks the
+# source's own release window, so an off-window invocation is a cheap no-op
+# that writes nothing; the two-minute timer is the intended cadence inside the
+# Wednesday release window.
+#
+# `pollers` defaults to dry-run for hand-typed commands; a scheduled unit must
+# really fetch/write, so it passes --live.
+[Unit]
+Description=Commodities News: due EIA poller (release windows)
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=30min
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dnfy/Desktop/commodities-news
+Environment="PYTHONPATH=/home/dnfy/Desktop/commodities-news/src"
+Environment="PYTHONUNBUFFERED=1"
+EnvironmentFile=-%h/.config/commodities-news/env
+# Its own lock: a slow poller must not block the 30-minute cycle or the
+# five-minute event path. -n + -E 0 = a held lock is a clean skip.
+#
+# Lock path fallback: if /run/user/%U does not exist, use
+# /tmp/commodities-news/commodities-pollers.lock and add
+#   ExecStartPre=/usr/bin/install -d -m 0700 /tmp/commodities-news
+ExecStart=/usr/bin/flock -n -E 0 /run/user/%U/commodities-pollers.lock /usr/bin/python3 -m commodities pollers --due --only eia --live
+TimeoutStartSec=10min
+Nice=10

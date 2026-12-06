@@ -1,0 +1,19 @@
+{
+  "response": {
+    "frequency": "weekly",
+    "data": [
+      {
+        "period": "2026-11-06",
+        "series": "WCESTUS1",
+        "value": null,
+        "units": "MBBL"
+      },
+      {
+        "period": "2026-10-30",
+        "series": "WCESTUS1",
+        "value": null,
+        "units": "MBBL"
+      }
+    ]
+  }
+}

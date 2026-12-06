@@ -1,0 +1,17 @@
+# commodities-heartbeat.timer -- 09:00 IST [03:30 UTC], daily.
+#
+# See commodities-brief-morning.timer for the systemd timezone requirement.
+[Unit]
+Description=Commodities News: heartbeat timer at 09:00 IST [03:30 UTC]
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=30min
+StartLimitBurst=3
+
+[Timer]
+OnCalendar=*-*-* 09:00:00 Asia/Kolkata
+Persistent=true
+AccuracySec=30s
+Unit=commodities-heartbeat.service
+
+[Install]
+WantedBy=timers.target

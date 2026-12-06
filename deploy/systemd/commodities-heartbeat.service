@@ -1,0 +1,33 @@
+# commodities-heartbeat.service -- daily health summary at 09:00 IST [03:30 UTC].
+#
+# 09:00 IST [03:30 UTC]. Reports feed health, last price tick, last send and
+# errors, and sends a [Health] email when a feed is stale, prices stopped, or
+# sending failed. It runs after the 08:30 brief on purpose: the brief is the
+# primary "the pipeline is alive" signal, and the heartbeat adds the technical
+# detail plus any failure from the last 24 hours.
+#
+# `--live` is required: heartbeat defaults to dry-run for manual use. `--always`
+# is deliberately NOT passed -- the day-to-day contract is problems-only (no
+# mail on a good day), so a quiet inbox stays a good sign. Add --always only if
+# you decide you want a daily "all clear" note; docs/DEPLOYMENT.md documents the
+# problems-only behaviour.
+[Unit]
+Description=Commodities News: heartbeat at 09:00 IST [03:30 UTC]
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=1h
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dnfy/Desktop/commodities-news
+Environment="PYTHONPATH=/home/dnfy/Desktop/commodities-news/src"
+Environment="PYTHONUNBUFFERED=1"
+EnvironmentFile=-%h/.config/commodities-news/env
+# Its own lock: the heartbeat must not be skipped because the 08:30 brief
+# overran. It only reads the DB and sends at most one email.
+#
+# Lock path fallback: if /run/user/%U does not exist, use
+# /tmp/commodities-news/commodities-heartbeat.lock with ExecStartPre=/usr/bin/install -d -m 0700 /tmp/commodities-news.
+ExecStart=/usr/bin/flock -n -E 0 /run/user/%U/commodities-heartbeat.lock /usr/bin/python3 -m commodities heartbeat --live
+TimeoutStartSec=10min
+Nice=10

@@ -1,0 +1,41 @@
+{
+  "response": {
+    "total": "2302",
+    "frequency": "weekly",
+    "data": [
+      {
+        "period": "2026-11-06",
+        "series": "WCESTUS1",
+        "series-description": "U.S. Ending Stocks excluding SPR of Crude Oil (Thousand Barrels)",
+        "value": "414417",
+        "units": "MBBL",
+        "duoarea": "NUS",
+        "area-name": "U.S.",
+        "product": "EPC0",
+        "process": "SAX"
+      },
+      {
+        "period": "2026-10-30",
+        "series": "WCESTUS1",
+        "series-description": "U.S. Ending Stocks excluding SPR of Crude Oil (Thousand Barrels)",
+        "value": "421103",
+        "units": "MBBL",
+        "duoarea": "NUS",
+        "area-name": "U.S.",
+        "product": "EPC0",
+        "process": "SAX"
+      },
+      {
+        "period": "2026-10-23",
+        "series": "WCESTUS1",
+        "series-description": "U.S. Ending Stocks excluding SPR of Crude Oil (Thousand Barrels)",
+        "value": "418570",
+        "units": "MBBL",
+        "duoarea": "NUS",
+        "area-name": "U.S.",
+        "product": "EPC0",
+        "process": "SAX"
+      }
+    ]
+  }
+}

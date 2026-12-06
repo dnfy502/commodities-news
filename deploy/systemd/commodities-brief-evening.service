@@ -1,0 +1,24 @@
+# commodities-brief-evening.service -- the 22:00 IST [16:30 UTC] evening brief.
+#
+# 22:00 IST [16:30 UTC]. Same content shape as the morning brief, covering the
+# period since 08:30 IST [03:00 UTC].
+#
+# `--live` is required here: `commodities brief` defaults to dry-run for manual
+# use. `--kind evening` replaces the old positional form.
+[Unit]
+Description=Commodities News: evening brief at 22:00 IST [16:30 UTC]
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=1h
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dnfy/Desktop/commodities-news
+Environment="PYTHONPATH=/home/dnfy/Desktop/commodities-news/src"
+Environment="PYTHONUNBUFFERED=1"
+EnvironmentFile=-%h/.config/commodities-news/env
+# Shared with brief-morning: the two briefs never overlap. See the morning unit
+# for the /run/user/%U fallback note.
+ExecStart=/usr/bin/flock -n -E 0 /run/user/%U/commodities-brief.lock /usr/bin/python3 -m commodities brief --kind evening --live
+TimeoutStartSec=20min
+Nice=10

@@ -1,0 +1,7 @@
+{
+  "type": "error",
+  "error": {
+    "type": "PolicyBudgetExceeded",
+    "message": "Upstream request failed: Policy budget exceeded"
+  }
+}

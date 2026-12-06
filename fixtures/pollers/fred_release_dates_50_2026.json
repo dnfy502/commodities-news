@@ -1,0 +1,16 @@
+{
+  "realtime_start": "2026-11-18",
+  "count": 2,
+  "release_dates": [
+    {
+      "release_id": 50,
+      "release_name": "Employment Situation",
+      "date": "2026-12-04"
+    },
+    {
+      "release_id": 50,
+      "release_name": "Employment Situation",
+      "date": "2027-01-08"
+    }
+  ]
+}

@@ -1,0 +1,568 @@
+# Commodities briefing tool — production configuration (foundation phase).
+#
+# * Secrets never live here. Fields ending in _env hold the NAME of an
+#   environment variable; copy .env.example to .env and fill it locally.
+# * ${VAR} and ${VAR:-default} are expanded in ordinary values. Missing
+#   variables without a default are a hard error.
+# * Relative paths resolve against the project root (the parent of config/).
+# * Clock times are HH:MM in schedule.timezone unless a block says otherwise.
+# * All database timestamps are UTC ISO 8601 with a Z suffix; readers see IST.
+
+instruments:
+  # kite_symbol is a PLACEHOLDER. Price code resolves the real MCX
+  # tradingsymbol from Kite's daily instrument dump using kite_underlying
+  # (Kite's `name` column); do not guess a tradingsymbol here.
+  gold:
+    display_name: Gold
+    kite_symbol: GOLD_FRONT
+    kite_underlying: GOLD
+    floor_pct: 0.6
+    cooldown_minutes: 60
+    enabled: true
+    aliases: [xau, bullion]
+    session:
+      start: "09:00"
+      end: "23:30"
+      timezone: Asia/Kolkata
+  silver:
+    display_name: Silver
+    kite_symbol: SILVER_FRONT
+    kite_underlying: SILVER
+    floor_pct: 1.2
+    cooldown_minutes: 60
+    enabled: true
+    aliases: [xag]
+    session:
+      start: "09:00"
+      end: "23:30"
+      timezone: Asia/Kolkata
+  copper:
+    display_name: Copper
+    kite_symbol: COPPER_FRONT
+    kite_underlying: COPPER
+    floor_pct: 1.0
+    cooldown_minutes: 60
+    enabled: true
+    aliases: []
+    session:
+      start: "09:00"
+      end: "23:30"
+      timezone: Asia/Kolkata
+  crude:
+    display_name: Crude
+    kite_symbol: CRUDE_FRONT
+    kite_underlying: CRUDEOIL
+    floor_pct: 1.5
+    cooldown_minutes: 60
+    enabled: true
+    aliases: [wti, brent, oil]
+    session:
+      start: "09:00"
+      end: "23:30"
+      timezone: Asia/Kolkata
+
+# Feed seed comes from reports/phase1_smoke.md and feeds_to_test.txt.
+# enabled: true ONLY for feeds the target host's smoke test called ALIVE.
+# The other 32 are kept, disabled, with the measured reason. Do not invent URLs.
+feeds:
+  - name: aljazeera_all
+    url: https://www.aljazeera.com/xml/rss/all.xml
+    role: wire
+    enabled: true
+    reason: ""
+  - name: bbc_business
+    url: https://feeds.bbci.co.uk/news/business/rss.xml
+    role: wire
+    enabled: true
+    reason: ""
+  - name: bbc_world
+    url: https://feeds.bbci.co.uk/news/world/rss.xml
+    role: wire
+    enabled: true
+    reason: ""
+  - name: businessstandard_commodities
+    url: https://www.business-standard.com/rss/markets-commodities-10608.rss
+    role: wire
+    enabled: true
+    reason: ""
+  - name: cnbc_energy
+    url: https://www.cnbc.com/id/19836768/device/rss/rss.html
+    role: wire
+    enabled: true
+    reason: ""
+  - name: cnbc_oil_gas
+    url: https://www.cnbc.com/id/10000030/device/rss/rss.html
+    role: wire
+    enabled: true
+    reason: ""
+  - name: cnbc_top
+    url: https://www.cnbc.com/id/100003114/device/rss/rss.html
+    role: wire
+    enabled: true
+    reason: ""
+  - name: ecb_press
+    url: https://www.ecb.europa.eu/rss/press.xml
+    role: official
+    enabled: true
+    reason: ""
+  - name: eia_gasdiesel
+    url: https://www.eia.gov/petroleum/gasdiesel/includes/gas_diesel_rss.xml
+    role: official
+    enabled: true
+    reason: ""
+  - name: et_commodities
+    url: https://economictimes.indiatimes.com/markets/commodities/rssfeeds/1808152121.cms
+    role: wire
+    enabled: true
+    reason: ""
+  - name: et_markets
+    url: https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms
+    role: wire
+    enabled: true
+    reason: ""
+  - name: fed_all
+    url: https://www.federalreserve.gov/feeds/press_all.xml
+    role: official
+    enabled: true
+    reason: ""
+  - name: fed_monetary
+    url: https://www.federalreserve.gov/feeds/press_monetary.xml
+    role: official
+    enabled: true
+    reason: ""
+  - name: fed_other
+    url: https://www.federalreserve.gov/feeds/press_other.xml
+    role: official
+    enabled: true
+    reason: ""
+  - name: ft_commodities
+    url: https://www.ft.com/commodities?format=rss
+    role: wire
+    enabled: true
+    reason: ""
+  - name: fxempire
+    url: https://www.fxempire.com/api/v1/en/articles/rss/news
+    role: wire
+    enabled: true
+    reason: ""
+  - name: fxstreet
+    url: https://www.fxstreet.com/rss/news
+    role: wire
+    enabled: true
+    reason: ""
+  - name: goldseek
+    url: https://goldseek.com/rss.xml
+    role: context
+    enabled: false
+    reason: "DISABLED: publisher stamps pubDate ~10h ahead of UTC (22 Nov 2026 21:56Z at 12:00Z), so every poll minted future-dated items; parser now clamps, but the feed's dates are still unreliable."
+  - name: guardian_business
+    url: https://www.theguardian.com/business/rss
+    role: wire
+    enabled: true
+    reason: ""
+  - name: guardian_world
+    url: https://www.theguardian.com/world/rss
+    role: wire
+    enabled: true
+    reason: ""
+  - name: investing_all
+    url: https://www.investing.com/rss/news.rss
+    role: wire
+    enabled: true
+    reason: ""
+  - name: investing_commodities
+    url: https://www.investing.com/rss/news_11.rss
+    role: wire
+    enabled: true
+    reason: ""
+  - name: investing_econ_indicators
+    url: https://www.investing.com/rss/news_95.rss
+    role: wire
+    enabled: true
+    reason: ""
+  - name: investing_economy
+    url: https://www.investing.com/rss/news_14.rss
+    role: wire
+    enabled: true
+    reason: ""
+  - name: investing_forex
+    url: https://www.investing.com/rss/news_1.rss
+    role: wire
+    enabled: true
+    reason: ""
+  - name: investing_stock_market
+    url: https://www.investing.com/rss/news_25.rss
+    role: wire
+    enabled: true
+    reason: ""
+  - name: mining_com_main
+    url: https://www.mining.com/feed/
+    role: context
+    enabled: true
+    reason: ""
+  - name: miningweekly_latest
+    url: https://www.miningweekly.com/page/latest-news/feed
+    role: context
+    enabled: true
+    reason: ""
+  - name: miningweekly_popular
+    url: https://www.miningweekly.com/page/popular/feed
+    role: context
+    enabled: true
+    reason: ""
+  - name: mint_markets
+    url: https://www.livemint.com/rss/markets
+    role: wire
+    enabled: true
+    reason: ""
+  - name: nasdaq_commodities
+    url: https://www.nasdaq.com/feed/rssoutbound?category=Commodities
+    role: wire
+    enabled: true
+    reason: ""
+  - name: oilprice_main
+    url: https://oilprice.com/rss/main
+    role: context
+    enabled: true
+    reason: ""
+  - name: rbi_press
+    url: https://www.rbi.org.in/pressreleases_rss.xml
+    role: official
+    enabled: true
+    reason: ""
+  - name: rigzone
+    url: https://www.rigzone.com/news/rss/rigzone_latest.aspx
+    role: context
+    enabled: true
+    reason: ""
+  - name: silver_institute
+    url: https://www.silverinstitute.org/feed/
+    role: context
+    enabled: true
+    reason: ""
+  - name: wsj_markets
+    url: https://feeds.content.dowjones.io/public/rss/RSSMarketsMain
+    role: wire
+    enabled: true
+    reason: ""
+  - name: jodi_all
+    url: https://www.jodidata.org/rss/feed.aspx?f=all
+    role: context
+    enabled: false
+    reason: "STALE: retested 2026-11-22, 150 items but newest is 2026-09-28 (55.5 days old)."
+  - name: marketwatch_pulse
+    url: https://feeds.content.dowjones.io/public/rss/mw_marketpulse
+    role: wire
+    enabled: false
+    reason: "STALE: retested 2026-11-22, 30 items but newest is 2025-07-03 (507 days old); zombie feed."
+  - name: miningweekly_copper
+    url: https://www.miningweekly.com/page/in-focus--copper/feed
+    role: context
+    enabled: false
+    reason: "STALE: retested 2026-11-22, 5 items but newest is 2026-06-04 (171 days old); copper coverage is gone."
+  - name: moneycontrol_commodities
+    url: https://www.moneycontrol.com/rss/commodities.xml
+    role: wire
+    enabled: false
+    reason: "STALE: retested 2026-11-22, 15 items but newest is 2020-09-11 (2263 days old); zombie feed."
+  - name: wgc_gold_org
+    url: https://www.gold.org/rss.xml
+    role: context
+    enabled: false
+    reason: "STALE: retested 2026-11-22, 10 items but newest is 2026-10-14 (39 days old); feed is not maintained."
+  - name: bls_cpi
+    url: https://www.bls.gov/feed/cpi.rss
+    role: official
+    enabled: false
+    reason: "BLOCKED: retested 2026-11-22, HTTP 403 'Access Denied' from bls.gov (server-side)."
+  - name: bls_latest
+    url: https://www.bls.gov/feed/bls_latest.rss
+    role: official
+    enabled: false
+    reason: "BLOCKED: retested 2026-11-22, HTTP 403 'Access Denied' from bls.gov (server-side)."
+  - name: cme_press
+    url: https://www.cmegroup.com/media-room/press-releases.rss
+    role: official
+    enabled: false
+    reason: "BLOCKED: retested 2026-11-22, HTTP 403 with CME's explicit anti-scraping notice; not bypassed."
+  - name: cnbc_market_insider
+    url: https://www.cnbc.com/id/20409666/device/rss/rss.html
+    role: wire
+    enabled: false
+    reason: "STALE: official www.cnbc.com Market Insider feed parses (3 items) but newest is 2026-10-12 (40 days old); the old search.cnbc.com URL was robots-blocked."
+  - name: cnbc_markets
+    url: https://www.cnbc.com/id/10000664/device/rss/rss.html
+    role: wire
+    enabled: true
+    reason: ""
+  - name: dailyfx
+    url: https://www.dailyfx.com/feeds/all
+    role: wire
+    enabled: false
+    reason: "BLOCKED: retested 2026-11-22, HTTP 403 'Access Denied' from dailyfx.com."
+  - name: eia_press
+    url: https://www.eia.gov/rss/press_rss.xml
+    role: official
+    enabled: false
+    reason: "BLOCKED: eia.gov robots.txt disallows /rss (retested 2026-11-22; only /petroleum sub-feeds like gasdiesel are allowed)."
+  - name: eia_todayinenergy
+    url: https://www.eia.gov/rss/todayinenergy.xml
+    role: official
+    enabled: false
+    reason: "BLOCKED: eia.gov robots.txt disallows /rss (retested 2026-11-22; only /petroleum sub-feeds like gasdiesel are allowed)."
+  - name: googlenews_copper
+    url: https://news.google.com/rss/search?q=copper+price+when:1d&hl=en-IN&gl=IN&ceid=IN:en
+    role: wire
+    enabled: false
+    reason: "BLOCKED: news.google.com robots.txt disallows all paths, and the RSS endpoint returns HTTP 429 with Google's 'Sorry...' anti-bot page; not bypassed."
+  - name: googlenews_crude
+    url: https://news.google.com/rss/search?q=crude+oil+OR+brent+OR+OPEC+when:1d&hl=en-IN&gl=IN&ceid=IN:en
+    role: wire
+    enabled: false
+    reason: "BLOCKED: news.google.com robots.txt disallows all paths, and the RSS endpoint returns HTTP 429 with Google's 'Sorry...' anti-bot page; not bypassed."
+  - name: googlenews_gold
+    url: https://news.google.com/rss/search?q=gold+price+when:1d&hl=en-IN&gl=IN&ceid=IN:en
+    role: wire
+    enabled: false
+    reason: "BLOCKED: news.google.com robots.txt disallows all paths, and the RSS endpoint returns HTTP 429 with Google's 'Sorry...' anti-bot page; not bypassed."
+  - name: googlenews_macro
+    url: https://news.google.com/rss/search?q=Federal+Reserve+OR+dollar+index+OR+China+stimulus+when:1d&hl=en-IN&gl=IN&ceid=IN:en
+    role: wire
+    enabled: false
+    reason: "BLOCKED: news.google.com robots.txt disallows all paths, and the RSS endpoint returns HTTP 429 with Google's 'Sorry...' anti-bot page; not bypassed."
+  - name: googlenews_silver
+    url: https://news.google.com/rss/search?q=silver+price+when:1d&hl=en-IN&gl=IN&ceid=IN:en
+    role: wire
+    enabled: false
+    reason: "BLOCKED: news.google.com robots.txt disallows all paths, and the RSS endpoint returns HTTP 429 with Google's 'Sorry...' anti-bot page; not bypassed."
+  - name: iea_news
+    url: https://www.iea.org/rss/news.xml
+    role: official
+    enabled: false
+    reason: "BLOCKED: retested 2026-11-22, HTTP 403 Cloudflare 'Just a moment...' challenge from iea.org; not bypassed."
+  - name: opec_pressreleases
+    url: https://www.opec.org/rss/pressreleases.xml
+    role: official
+    enabled: false
+    reason: "BLOCKED: retested 2026-11-22, HTTP 403 Cloudflare 'Just a moment...' challenge from opec.org; not bypassed."
+  - name: reuters
+    url: https://www.reuters.com/arc/outboundfeeds/rss/?outputType=xml
+    role: wire
+    enabled: false
+    reason: "BLOCKED: reuters.com robots.txt is 'Disallow: /' (retested 2026-11-22); Reuters has no official public RSS."
+  - name: spglobal_energy_blog
+    url: https://www.spglobal.com/energy/en/rss/blog
+    role: context
+    enabled: false
+    reason: "BLOCKED: retested 2026-11-22, HTTP 403 'Access Denied' from spglobal.com."
+  - name: usgs_news
+    url: https://www.usgs.gov/news/rss
+    role: context
+    enabled: false
+    reason: "BLOCKED: retested 2026-11-22, HTTP 202 WAF challenge with an empty body; no XML, not bypassed."
+  - name: businessrecorder_commodities
+    url: https://www.brecorder.com/feeds/news/1628
+    role: context
+    enabled: false
+    reason: "UNREACHABLE: retested 2026-11-22, robots.txt request timed out; host does not respond reliably from this network."
+  - name: bullionvault
+    url: https://www.bullionvault.com/gold-news/rss.do
+    role: context
+    enabled: false
+    reason: "DEAD: retested 2026-11-22, HTTP 404; the gold-news page exposes no RSS link."
+  - name: kitco_news
+    url: https://www.kitco.com/rss/KitcoNews.xml
+    role: context
+    enabled: false
+    reason: "DEAD: retested 2026-11-22, HTTP 404; no official Kitco RSS endpoint found on the site."
+  - name: kitco_rss
+    url: https://www.kitco.com/rss/
+    role: context
+    enabled: false
+    reason: "DEAD: retested 2026-11-22, HTTP 404; no /rss/ directory exists."
+  - name: mining_com_copper
+    url: https://www.mining.com/tag/copper/feed/
+    role: context
+    enabled: false
+    reason: "DEAD: retested 2026-11-22, HTTP 404; mining_com_main already carries the site feed."
+  - name: mining_com_gold
+    url: https://www.mining.com/tag/gold/feed/
+    role: context
+    enabled: false
+    reason: "DEAD: retested 2026-11-22, HTTP 404; mining_com_main already carries the site feed."
+  - name: mining_com_silver
+    url: https://www.mining.com/tag/silver/feed/
+    role: context
+    enabled: false
+    reason: "DEAD: retested 2026-11-22, HTTP 404; the press-release page exposes no RSS link."
+  - name: us_treasury
+    url: https://home.treasury.gov/news/press-releases/rss
+    role: official
+    enabled: false
+    reason: "DEAD: retested 2026-11-22, HTTP 404; the press-release page exposes no RSS link."
+  - name: yahoo_finance
+    url: https://finance.yahoo.com/news/rssindex
+    role: wire
+    enabled: false
+    reason: "DEAD: retested 2026-11-22, HTTP 404; Yahoo Finance has retired its public RSS feeds."
+
+# Structured sources. Each poller writes time-stamped observations and never
+# invents a value. CME/LME stay disabled: their publishers block automation.
+pollers:
+  - name: eia_weekly_petroleum
+    source: eia
+    schedule: "Wednesday 10:30 America/New_York, every 2 minutes for 90 minutes"
+    enabled: true
+    series: [weekly_us_crude_stocks]
+    api_key_env: EIA_API_KEY
+    notes: "Release target is 10:30 ET; EIA gives published values and revisions, no release timestamp."
+  - name: comex_registered_stocks
+    source: cme
+    schedule: "daily 18:30 America/New_York"
+    enabled: false
+    series: [comex_gold_registered_oz, comex_silver_registered_oz, comex_copper_registered_t]
+    api_key_env: ""
+    notes: "BLOCKED: CME returns HTTP 403 with an explicit anti-scraping notice; no parser by design."
+  - name: lme_stocks
+    source: lme
+    schedule: "daily 09:15 Europe/London"
+    enabled: false
+    series: [lme_copper_stocks_t, lme_aluminium_stocks_t]
+    api_key_env: ""
+    notes: "BLOCKED: LME official site is behind a Cloudflare bot challenge; the Westmetall fallback is probationary and opt-in."
+  - name: cftc_cot
+    source: cftc
+    schedule: "Friday 15:30 America/New_York, every 10 minutes for 90 minutes"
+    enabled: true
+    series: [cot_gold_net, cot_silver_net, cot_copper_net, cot_crude_net]
+    api_key_env: ""
+    notes: "Weekly Commitments of Traders release (legacy futures-only report)."
+  - name: fred_release_calendar
+    source: fred
+    schedule: "daily 06:00 Asia/Kolkata"
+    enabled: true
+    series: [fred_release_calendar]
+    api_key_env: FRED_API_KEY
+    notes: "Free calendars lack consensus values; store what is actually published."
+
+schedule:
+  timezone: Asia/Kolkata
+  morning_brief: "08:30"
+  evening_brief: "22:00"
+  heartbeat: "09:00"
+
+limits:
+  # Overall pack cap.  Must comfortably exceed memory.token_cap (20,000) so a
+  # full memory backdrop plus headlines/data/events is never clipped.
+  context_token_cap: 24000
+  emails_per_day: 12
+  # Canonical spelling.  MAIL_* / provider credentials still live in the env
+  # file; the historical alias llm_spend_cap_usd_per_day is accepted on load.
+  daily_llm_budget_usd: 1.0
+  # Context/trigger starting values from the spec; calibrate after two weeks.
+  news_lookback_hours: 3
+  context_lookahead_minutes: 30
+  max_headlines: 25
+  backlog_max_age_hours: 3
+  stale_tick_minutes: 15
+  trigger_sigma_multiplier: 3
+  sigma_lookback_days: 20
+  feed_stale_alert_hours: 24
+
+# Durable agent memory (schema v5).  A zero-LLM sweep expires short-lived facts
+# and marks structural facts stale; the memory_updater then asks the configured
+# analyst model to maintain the facts.  Omitting this block uses these exact
+# defaults, so older configs keep loading.
+memory:
+  enabled: true
+  episodic_ttl_days: 14
+  transient_ttl_days: 3
+  structural_stale_days: 45
+  # 0 means no arbitrary fact-count cap: pack every active/stale fact that
+  # fits the token budget.  A positive value still imposes an explicit cap.
+  max_pack_facts: 0
+  # 0 means unlimited; 20,000 tokens is the intended working ceiling.
+  token_cap: 20000
+  bootstrap_days: 14
+  bootstrap_max_items: 60
+  max_items_per_cycle: 40
+  markdown_path: var/state/memory.md
+
+recipients:
+  # Synthetic placeholders only.  Real addresses come from MAIL_FROM / MAIL_TO /
+  # MAIL_CC in the 0600 env file and override these values when set.
+  sender: sender@example.com
+  to:
+    - recipient1@example.com
+    - recipient2@example.com
+    - recipient3@example.com
+  cc: []
+
+# Canonical model ids. llm.model_analyst / llm.model_verifier may repeat these
+# only if identical; a mismatch is a config error.
+models:
+  analyst: deepseek-v4.1-flash
+  verifier: deepseek-v4.1-flash
+
+llm:
+  # provider: opencode_go (default) | opencode_payg | anthropic | openai_compatible | stub
+  #   opencode_go: OpenCode Go plan; base URL https://opencode.ai/inference/go,
+  #     key in OPENCODE_API_KEY, x-opencode-session required per analysis.
+  #   opencode_payg: OpenCode pay-as-you-go; base URL
+  #     https://opencode.ai/inference, same OPENCODE_API_KEY.
+  #   anthropic: native Messages API at base_url, key in ANTHROPIC_API_KEY.
+  #   openai_compatible: any /v1/chat/completions endpoint; set base_url
+  #     here and put the key in OPENAI_COMPAT_API_KEY.
+  #   stub: deterministic, schema-valid offline responses; no key, no network.
+  provider: opencode_go
+  base_url: https://opencode.ai/inference/go
+  # Mirrors models.* above; validation rejects a mismatch. Keeping both makes
+  # the provider block self-contained for operators reading only this section.
+  model_analyst: deepseek-v4.1-flash
+  model_verifier: deepseek-v4.1-flash
+  # Agent 3 (the verifier) runs by default so its value can be measured.
+  verifier_enabled: true
+  temperature: 0
+  # DeepSeek V4.1 Flash supports up to 384k output tokens. Do not impose an
+  # artificial low cap: reasoning tokens count against this budget and a real
+  # analyst JSON was truncated at 2048. 262144 is the working ceiling.
+  max_tokens: 262144
+  timeout_seconds: 120
+  # Transport retries (0 or 1); the content retry is separate and always at
+  # most one.  The old max_retries key is accepted but ignored.
+  transport_retries: 1
+  api_key_env: OPENCODE_API_KEY
+
+mail:
+  # auto: smtp when GMAIL_USER, GMAIL_APP_PASSWORD and recipients are all
+  #   present; otherwise null (write .eml files, never open a socket).
+  # null: always write .eml under paths.outbox_dir.
+  # smtp: always use the Gmail sender.
+  # --dry-run forces null behaviour regardless of this setting.
+  provider: auto
+  smtp:
+    host: smtp.gmail.com
+    port: 587
+    starttls: true
+    user_env: GMAIL_USER
+    password_env: GMAIL_APP_PASSWORD
+  imap:
+    host: imap.gmail.com
+    port: 993
+    ssl: true
+    user_env: GMAIL_USER
+    password_env: GMAIL_APP_PASSWORD
+
+prices:
+  # kite: Zerodha MCX minute bars (needs KITE_API_KEY + KITE_ACCESS_TOKEN).
+  # csv:  offline replay from <fixtures_dir>/<instrument>_5m.csv.
+  provider: kite
+  fixtures_dir: fixtures/prices
+  initial_lookback_days: 30
+  overlap_minutes: 60
+
+paths:
+  db: "${COMMODITIES_DB:-var/commodities.db}"
+  log_dir: var/log
+  outbox_dir: var/outbox
+  fixtures_dir: fixtures

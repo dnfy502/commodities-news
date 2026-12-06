@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC RSS 1.0 / RDF fixture. Not real news. -->
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns="http://purl.org/rss/1.0/"
+         xmlns:dc="http://purl.org/dc/elements/1.1/"
+         xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel rdf:about="https://example.com/rdf/feed">
+    <title>Synthetic RDF Wire (fixture)</title>
+    <link>https://example.com/rdf/</link>
+    <description>RDF fixture for dc:date and content:encoded.</description>
+    <items>
+      <rdf:Seq>
+        <rdf:li rdf:resource="https://example.com/rdf/crude-opec"/>
+        <rdf:li rdf:resource="https://example.com/rdf/gold-etf"/>
+      </rdf:Seq>
+    </items>
+  </channel>
+  <item rdf:about="https://example.com/rdf/crude-opec">
+    <title>Crude oil rises as OPEC+ keeps output curbs</title>
+    <link>https://example.com/rdf/crude-opec</link>
+    <dc:date>2026-11-18T02:25:00Z</dc:date>
+    <content:encoded><![CDATA[
+      <p>Crude oil gained after OPEC+ ministers kept existing production curbs.</p>
+      <p>Brent and WTI both moved higher; the dollar was steady.</p>
+    ]]></content:encoded>
+  </item>
+  <item rdf:about="https://example.com/rdf/gold-etf">
+    <title>Gold ETF holdings rise for a second week</title>
+    <link>https://example.com/rdf/gold-etf</link>
+    <dc:date>2026-11-17T18:30:00Z</dc:date>
+    <description>Gold-backed ETF holdings increased, a trade body said.</description>
+  </item>
+  <item rdf:about="https://example.com/rdf/broken">
+    <link>https://example.com/rdf/broken</link>
+    <dc:date>2026-11-17T17:00:00Z</dc:date>
+    <description>No title: this item must be skipped.</description>
+  </item>
+</rdf:RDF>

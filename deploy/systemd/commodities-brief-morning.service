@@ -1,0 +1,32 @@
+# commodities-brief-morning.service -- the 08:30 IST [03:00 UTC] morning brief.
+#
+# 08:30 IST [03:00 UTC]. Covers the period since the previous brief and is sent
+# even on quiet days, so silence never means a broken pipeline.
+#
+# `commodities brief` defaults to DRY-RUN on purpose (a hand-typed command must
+# not mail anyone). A scheduled unit is the one place that must really send, so
+# it passes --live. The kind is named with --kind: the old bare positional form
+# (`commodities brief morning`) is no longer accepted by the CLI.
+[Unit]
+Description=Commodities News: morning brief at 08:30 IST [03:00 UTC]
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=1h
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dnfy/Desktop/commodities-news
+Environment="PYTHONPATH=/home/dnfy/Desktop/commodities-news/src"
+Environment="PYTHONUNBUFFERED=1"
+EnvironmentFile=-%h/.config/commodities-news/env
+# brief-morning and brief-evening share one lock (they write the same emails and
+# DB rows, and should never overlap each other). The cycle uses a different
+# lock so a slow 30-minute cycle cannot swallow a brief. -E 0 = clean skip when
+# the other brief or a previous run still holds the lock.
+#
+# Lock path fallback: if /run/user/%U does not exist, use
+# /tmp/commodities-news/commodities-brief.lock and add
+#   ExecStartPre=/usr/bin/install -d -m 0700 /tmp/commodities-news
+ExecStart=/usr/bin/flock -n -E 0 /run/user/%U/commodities-brief.lock /usr/bin/python3 -m commodities brief --kind morning --live
+TimeoutStartSec=20min
+Nice=10

@@ -1,0 +1,25 @@
+# commodities-cycle.timer -- fires the cycle every 30 minutes.
+#
+# Timestamps are IST [UTC]; IST is UTC+05:30 all year (no DST):
+#   :00 IST [:30 UTC], :30 IST [:00 UTC].
+[Unit]
+Description=Commodities News: run the cycle every 30 minutes
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+# Do not let a burst of failures disable future timer activations.
+StartLimitIntervalSec=30min
+StartLimitBurst=3
+
+[Timer]
+# First run 3 minutes after boot or after the timer is started, then every
+# 30 minutes measured from the previous service start.
+OnBootSec=3min
+OnUnitActiveSec=30min
+# Run once after the machine/timer was down (catch-up). Monotonic timers ignore
+# this field, but it stays set so behaviour matches the calendar timers if the
+# trigger is ever changed to OnCalendar=*:0/30.
+Persistent=true
+AccuracySec=30s
+Unit=commodities-cycle.service
+
+[Install]
+WantedBy=timers.target

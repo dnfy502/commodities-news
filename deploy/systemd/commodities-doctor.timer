@@ -1,0 +1,20 @@
+# commodities-doctor.timer -- 08:15 IST [02:45 UTC], daily.
+#
+# Runs at 08:15 IST [02:45 UTC], ahead of the 08:30 IST [03:00 UTC] brief, so
+# a stale token or a broken install is visible before the brief is due. The
+# 08:40 IST [03:10 UTC] Kite login refreshes the token before MCX opens at
+# 09:00 IST [03:30 UTC].
+[Unit]
+Description=Commodities News: doctor timer at 08:15 IST [02:45 UTC]
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=30min
+StartLimitBurst=3
+
+[Timer]
+OnCalendar=*-*-* 08:15:00 Asia/Kolkata
+Persistent=true
+AccuracySec=30s
+Unit=commodities-doctor.service
+
+[Install]
+WantedBy=timers.target

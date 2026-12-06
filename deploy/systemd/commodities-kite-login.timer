@@ -1,0 +1,22 @@
+# commodities-kite-login.timer -- 08:40 IST [03:10 UTC], daily.
+#
+# The Kite access token expires daily and the retail login is interactive (no
+# refresh token), so this is a reminder/attempt job, not unattended auth. See
+# commodities-kite-login.service for the operational consequences.
+#
+# Persistent=true means a missed run (host off at 08:40) fires once when the
+# host returns, so the browser prompt is not silently lost.
+[Unit]
+Description=Commodities News: Kite login timer at 08:40 IST [03:10 UTC]
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=30min
+StartLimitBurst=3
+
+[Timer]
+OnCalendar=*-*-* 08:40:00 Asia/Kolkata
+Persistent=true
+AccuracySec=1min
+Unit=commodities-kite-login.service
+
+[Install]
+WantedBy=timers.target

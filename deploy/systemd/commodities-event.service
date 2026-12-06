@@ -1,0 +1,31 @@
+# commodities-event.service -- five-minute FOMC/event release path.
+#
+# `commodities cycle --event-only --live` runs prices, the three official
+# federalreserve.gov feeds, event triggers, context, analyst and mailer.  It
+# skips the full news collector and the structured pollers.  No due event
+# means no LLM call and no email.  This detects an FOMC item within ~5 minutes
+# and analyses it at the +15-minute event time (within the next ~5 minutes).
+#
+# `cycle` is live unless --dry-run is given; --event-only is the only mode flag
+# this unit needs.
+[Unit]
+Description=Commodities News: five-minute event-only cycle (FOMC/EIA)
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=30min
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dnfy/Desktop/commodities-news
+Environment="PYTHONPATH=/home/dnfy/Desktop/commodities-news/src"
+Environment="PYTHONUNBUFFERED=1"
+EnvironmentFile=-%h/.config/commodities-news/env
+# Its own lock: the event path must not wait for a full 30-minute cycle.
+# -n + -E 0 = a held lock is a clean skip.
+#
+# Lock path fallback: if /run/user/%U does not exist, use
+# /tmp/commodities-news/commodities-event.lock and add
+#   ExecStartPre=/usr/bin/install -d -m 0700 /tmp/commodities-news
+ExecStart=/usr/bin/flock -n -E 0 /run/user/%U/commodities-event.lock /usr/bin/python3 -m commodities cycle --event-only --live
+TimeoutStartSec=10min
+Nice=10

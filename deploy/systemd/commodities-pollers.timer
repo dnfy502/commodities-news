@@ -1,0 +1,20 @@
+# commodities-pollers.timer -- EIA every 2 minutes.
+#
+# The EIA weekly petroleum release asks for tight polling (SPEC: every 2
+# minutes in the window after the 10:30 ET release).  The poller itself decides
+# whether it is due, so off-window runs are no-ops.
+[Unit]
+Description=Commodities News: due EIA poller every 2 minutes
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=30min
+StartLimitBurst=5
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=2min
+Persistent=true
+AccuracySec=15s
+Unit=commodities-pollers.service
+
+[Install]
+WantedBy=timers.target

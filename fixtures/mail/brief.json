@@ -1,0 +1,63 @@
+{
+  "kind": "morning",
+  "now_utc": "2026-11-17T03:00:00Z",
+  "period_start_utc": "2026-11-16T03:00:00Z",
+  "moves": [
+    {"instrument": "gold", "display_name": "Gold", "move_pct": -0.9, "window_minutes": 630},
+    {"instrument": "silver", "display_name": "Silver", "move_pct": 1.2, "window_minutes": 630},
+    {"instrument": "copper", "display_name": "Copper", "move_pct": -0.4, "window_minutes": 630},
+    {"instrument": "crude", "display_name": "Crude", "move_pct": 1.5, "window_minutes": 630}
+  ],
+  "drivers": [
+    {
+      "text": "Gold slipped as the dollar held firm before the US session.",
+      "citations": [
+        {
+          "id": "H1",
+          "label": "Reuters",
+          "kind": "item",
+          "published_utc": "2026-11-17T01:00:00Z",
+          "seen_utc": "2026-11-17T01:10:00Z"
+        }
+      ]
+    },
+    {
+      "text": "Crude rose after an unplanned outage report, headline only.",
+      "citations": [
+        {
+          "id": "H7",
+          "label": "OilPrice",
+          "kind": "item",
+          "headline_only": true,
+          "published_utc": "2026-11-17T02:10:00Z",
+          "seen_utc": "2026-11-17T02:18:00Z"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "name": "FOMC statement",
+      "time_utc": "2026-11-18T01:00:00Z",
+      "note": "scheduled"
+    }
+  ],
+  "data": [
+    {
+      "series": "COMEX gold registered stocks",
+      "value": 20.4,
+      "unit": "million oz",
+      "as_of_utc": "2026-11-16T13:00:00Z",
+      "source": "CME"
+    },
+    {
+      "series": "CFTC gold net long",
+      "value": 214000,
+      "unit": "contracts",
+      "as_of_utc": "2026-11-10T13:00:00Z",
+      "source": "CFTC"
+    }
+  ],
+  "summary": ""
+}

@@ -1,0 +1,15 @@
+{
+  "no_clear_driver": false,
+  "summary": "Gold fell while the Fed statement was being digested.",
+  "drivers": [
+    {
+      "rank": 1,
+      "claim": "The Fed statement preceded the move.",
+      "cites": ["E1"],
+      "timing": "before",
+      "confidence": "medium"
+    }
+  ],
+  "other_instruments": "Silver fell more; copper and crude were roughly flat.",
+  "unknowns": ["The pack has no consensus forecast."]
+}

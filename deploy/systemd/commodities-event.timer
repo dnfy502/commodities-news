@@ -1,0 +1,20 @@
+# commodities-event.timer -- every 5 minutes.
+#
+# The normal 30-minute cycle remains the main path.  This timer only covers
+# release events: the Fed feeds are polled, an FOMC statement is recorded, and
+# the +15-minute analysis is then due on a later five-minute tick.
+[Unit]
+Description=Commodities News: event-only cycle every 5 minutes
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=30min
+StartLimitBurst=5
+
+[Timer]
+OnBootSec=6min
+OnUnitActiveSec=5min
+Persistent=true
+AccuracySec=20s
+Unit=commodities-event.service
+
+[Install]
+WantedBy=timers.target

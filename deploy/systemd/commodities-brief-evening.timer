@@ -1,0 +1,17 @@
+# commodities-brief-evening.timer -- 22:00 IST [16:30 UTC], daily.
+#
+# See commodities-brief-morning.timer for the systemd timezone requirement.
+[Unit]
+Description=Commodities News: evening brief timer at 22:00 IST [16:30 UTC]
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=30min
+StartLimitBurst=3
+
+[Timer]
+OnCalendar=*-*-* 22:00:00 Asia/Kolkata
+Persistent=true
+AccuracySec=30s
+Unit=commodities-brief-evening.service
+
+[Install]
+WantedBy=timers.target

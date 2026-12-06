@@ -1,0 +1,20 @@
+# commodities-pollers-cftc.timer -- CFTC every 10 minutes.
+#
+# Matches the configured "every 10 minutes for 90 minutes" cadence.  Keeping
+# this off the two-minute EIA timer is the point: one source's cadence must not
+# force another source to be polled more often than configured.
+[Unit]
+Description=Commodities News: due CFTC poller every 10 minutes
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=30min
+StartLimitBurst=5
+
+[Timer]
+OnBootSec=7min
+OnUnitActiveSec=10min
+Persistent=true
+AccuracySec=20s
+Unit=commodities-pollers-cftc.service
+
+[Install]
+WantedBy=timers.target

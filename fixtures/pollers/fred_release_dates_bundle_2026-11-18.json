@@ -1,0 +1,42 @@
+{
+  "10": {
+    "realtime_start": "2026-11-18",
+    "count": 2,
+    "release_dates": [
+      {"release_id": 10, "release_name": "Consumer Price Index", "date": "2026-12-10"},
+      {"release_id": 10, "release_name": "Consumer Price Index", "date": "2027-01-13"}
+    ]
+  },
+  "46": {
+    "realtime_start": "2026-11-18",
+    "count": 2,
+    "release_dates": [
+      {"release_id": 46, "release_name": "Producer Price Index", "date": "2026-12-15"},
+      {"release_id": 46, "release_name": "Producer Price Index", "date": "2027-01-14"}
+    ]
+  },
+  "50": {
+    "realtime_start": "2026-11-18",
+    "count": 2,
+    "release_dates": [
+      {"release_id": 50, "release_name": "Employment Situation", "date": "2026-12-04"},
+      {"release_id": 50, "release_name": "Employment Situation", "date": "2027-01-08"}
+    ]
+  },
+  "53": {
+    "realtime_start": "2026-11-18",
+    "count": 2,
+    "release_dates": [
+      {"release_id": 53, "release_name": "Gross Domestic Product", "date": "2026-12-23"},
+      {"release_id": 53, "release_name": "Gross Domestic Product", "date": "2027-01-28"}
+    ]
+  },
+  "101": {
+    "realtime_start": "2026-11-18",
+    "count": 2,
+    "release_dates": [
+      {"release_id": 101, "release_name": "FOMC Press Release", "date": "2026-12-09"},
+      {"release_id": 101, "release_name": "FOMC Press Release", "date": "2027-01-27"}
+    ]
+  }
+}

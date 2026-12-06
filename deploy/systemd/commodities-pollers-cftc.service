@@ -1,0 +1,22 @@
+# commodities-pollers-cftc.service -- ten-minute CFTC COT release poller.
+#
+# CFTC's Friday Commitments of Traders release is configured for one attempt
+# every 10 minutes for 90 minutes (config/config.yaml).  This unit is split
+# from the two-minute EIA timer so the CFTC API is not attempted 45 times in
+# the window.  `--due` keeps the source's own schedule check.
+[Unit]
+Description=Commodities News: due CFTC COT poller (release windows)
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=30min
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dnfy/Desktop/commodities-news
+Environment="PYTHONPATH=/home/dnfy/Desktop/commodities-news/src"
+Environment="PYTHONUNBUFFERED=1"
+EnvironmentFile=-%h/.config/commodities-news/env
+# Separate lock from EIA: a slow CFTC download must not skip an EIA attempt.
+ExecStart=/usr/bin/flock -n -E 0 /run/user/%U/commodities-pollers-cftc.lock /usr/bin/python3 -m commodities pollers --due --only cftc --live
+TimeoutStartSec=10min
+Nice=10

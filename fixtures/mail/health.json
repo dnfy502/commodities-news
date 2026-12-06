@@ -1,0 +1,15 @@
+{
+  "now_utc": "2026-11-18T03:30:00Z",
+  "stale_feeds": [
+    "bbc_business: no new items for 26 hours (last item 17 Nov 2026 01:20 IST [2026-11-16T19:50:00Z])"
+  ],
+  "prices_stopped": [
+    "gold: last tick 18 Nov 2026 08:10 IST [2026-11-18T02:40:00Z], 80 minutes old"
+  ],
+  "send_failures": [
+    "alert to recipient@example.com failed 3 times at 17 Nov 2026 21:40 IST [2026-11-17T16:10:00Z]: SMTP timeout"
+  ],
+  "notes": [
+    "Heartbeat ran at 09:00 IST. Dry-run mode is on; nothing left this machine."
+  ]
+}

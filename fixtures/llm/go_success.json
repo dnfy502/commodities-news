@@ -1,0 +1,33 @@
+{
+  "id": "chatcmpl_fixture",
+  "object": "chat.completion",
+  "model": "deepseek-v4.1-flash",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"ok\": true}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 120,
+    "completion_tokens": 30,
+    "cost": 0,
+    "opencode": {
+      "billing_source": "go",
+      "list_cost": 0.0001,
+      "allowance": 0.00012,
+      "tokens": {
+        "input": 120,
+        "output": 30,
+        "reasoning": 10,
+        "cache_read": 8000,
+        "cache_write_5m": 0,
+        "cache_write_1h": 0
+      }
+    }
+  }
+}

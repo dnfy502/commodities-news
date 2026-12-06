@@ -1,0 +1,74 @@
+[
+  {
+    "cftc_contract_market_code": "088691",
+    "market_and_exchange_names": "GOLD - COMMODITY EXCHANGE INC.",
+    "report_date_as_yyyy_mm_dd": "2026-11-10T00:00:00.000",
+    "open_interest_all": "404725",
+    "noncomm_positions_long_all": "226234",
+    "noncomm_positions_short_all": "36127",
+    "noncomm_postions_spread_all": "61730"
+  },
+  {
+    "cftc_contract_market_code": "084691",
+    "market_and_exchange_names": "SILVER - COMMODITY EXCHANGE INC.",
+    "report_date_as_yyyy_mm_dd": "2026-11-10T00:00:00.000",
+    "open_interest_all": "115652",
+    "noncomm_positions_long_all": "36151",
+    "noncomm_positions_short_all": "16787",
+    "noncomm_postions_spread_all": "20514"
+  },
+  {
+    "cftc_contract_market_code": "085692",
+    "market_and_exchange_names": "COPPER- #1 - COMMODITY EXCHANGE INC.",
+    "report_date_as_yyyy_mm_dd": "2026-11-10T00:00:00.000",
+    "open_interest_all": "314115",
+    "noncomm_positions_long_all": "83735",
+    "noncomm_positions_short_all": "54831",
+    "noncomm_postions_spread_all": "82855"
+  },
+  {
+    "cftc_contract_market_code": "067651",
+    "market_and_exchange_names": "WTI-PHYSICAL - NEW YORK MERCANTILE EXCHANGE",
+    "report_date_as_yyyy_mm_dd": "2026-11-10T00:00:00.000",
+    "open_interest_all": "1917473",
+    "noncomm_positions_long_all": "316374",
+    "noncomm_positions_short_all": "242392",
+    "noncomm_postions_spread_all": "591853"
+  },
+  {
+    "cftc_contract_market_code": "088691",
+    "market_and_exchange_names": "GOLD - COMMODITY EXCHANGE INC.",
+    "report_date_as_yyyy_mm_dd": "2026-11-03T00:00:00.000",
+    "open_interest_all": "400100",
+    "noncomm_positions_long_all": "220000",
+    "noncomm_positions_short_all": "35000",
+    "noncomm_postions_spread_all": "60000"
+  },
+  {
+    "cftc_contract_market_code": "088695",
+    "market_and_exchange_names": "MICRO GOLD - COMMODITY EXCHANGE INC.",
+    "report_date_as_yyyy_mm_dd": "2026-11-10T00:00:00.000",
+    "open_interest_all": "99999",
+    "noncomm_positions_long_all": "50000",
+    "noncomm_positions_short_all": "10000",
+    "noncomm_postions_spread_all": "5000"
+  },
+  {
+    "cftc_contract_market_code": "06765A",
+    "market_and_exchange_names": "WTI FINANCIAL CRUDE OIL - NEW YORK MERCANTILE EXCHANGE",
+    "report_date_as_yyyy_mm_dd": "2026-11-10T00:00:00.000",
+    "open_interest_all": "123456",
+    "noncomm_positions_long_all": "70000",
+    "noncomm_positions_short_all": "30000",
+    "noncomm_postions_spread_all": "10000"
+  },
+  {
+    "cftc_contract_market_code": "067411",
+    "market_and_exchange_names": "CRUDE OIL, LIGHT SWEET-WTI - ICE FUTURES EUROPE",
+    "report_date_as_yyyy_mm_dd": "2026-11-10T00:00:00.000",
+    "open_interest_all": "234567",
+    "noncomm_positions_long_all": "80000",
+    "noncomm_positions_short_all": "40000",
+    "noncomm_postions_spread_all": "20000"
+  }
+]

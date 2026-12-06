@@ -1,0 +1,65 @@
+{
+  "trigger": {
+    "instrument": "gold",
+    "kind": "price",
+    "window_start_utc": "2026-11-17T16:05:00Z",
+    "window_end_utc": "2026-11-17T16:35:00Z",
+    "return_pct": -1.4,
+    "threshold_used": 0.6,
+    "status": "alerted"
+  },
+  "moves": [
+    {"instrument": "silver", "display_name": "Silver", "move_pct": -2.1, "window_minutes": 30},
+    {"instrument": "copper", "display_name": "Copper", "move_pct": -0.4, "window_minutes": 30},
+    {"instrument": "crude", "display_name": "Crude", "move_pct": 0.0, "window_minutes": 30}
+  ],
+  "bullets": [
+    {
+      "text": "The dollar rose after the Fed statement, pressuring gold.",
+      "timing": "before",
+      "citations": [
+        {
+          "id": "H1",
+          "label": "Reuters",
+          "kind": "item",
+          "published_utc": "2026-11-17T15:52:00Z",
+          "seen_utc": "2026-11-17T16:01:00Z"
+        }
+      ]
+    },
+    {
+      "text": "The Fed held rates and flagged slower cuts.",
+      "citations": [
+        {
+          "id": "E1",
+          "label": "FOMC statement",
+          "kind": "event",
+          "time_utc": "2026-11-17T15:30:00Z"
+        }
+      ]
+    }
+  ],
+  "background": [
+    {
+      "series": "COMEX gold registered stocks",
+      "value": 20.4,
+      "unit": "million oz",
+      "change": -0.3,
+      "as_of_utc": "2026-11-16T13:00:00Z",
+      "source": "CME"
+    },
+    {
+      "series": "Speculator positioning",
+      "value": "net long 214,000 contracts",
+      "as_of_utc": "2026-11-10T13:00:00Z",
+      "source": "CFTC"
+    }
+  ],
+  "unknowns": [
+    "Whether ETF flows turned negative before the move."
+  ],
+  "headlines": [],
+  "no_clear_driver": false,
+  "driver_label": "Fed statement",
+  "analysis_id": 42
+}

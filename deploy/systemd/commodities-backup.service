@@ -1,0 +1,41 @@
+# commodities-backup.service -- daily online backup at 03:15 IST [21:45 UTC].
+#
+# 03:15 IST [21:45 UTC previous day]. It runs in the quiet early-morning window,
+# well clear of the 22:00 IST [16:30 UTC] evening brief, but the SQLite online
+# backup API is safe even if a cycle is writing.
+#
+# No sqlite3 CLI is used or needed: `commodities backup` delegates to
+# scripts/backup_db.py, which uses the stdlib sqlite3 backup API, verifies
+# integrity_check on the copy and keeps 14 daily files in var/backups/.
+# No --db flag is passed: without it the CLI backs up config.paths.db (or
+# $COMMODITIES_DB), which is the database the other units use.
+#
+# If the CLI's `backup` command is ever broken or unavailable, temporarily
+# replace the ExecStart= below with the commented fallback. The fallback runs
+# the exact reference implementation the CLI delegates to. Caveat: the CLI
+# passes config.paths.db explicitly, while the fallback only sees COMMODITIES_DB
+# (from the env file) or the default var/commodities.db -- so on a host with a
+# non-default paths.db, fix the CLI rather than living on the fallback.
+[Unit]
+Description=Commodities News: daily SQLite backup at 03:15 IST [21:45 UTC]
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dnfy/Desktop/commodities-news
+Environment="PYTHONPATH=/home/dnfy/Desktop/commodities-news/src"
+Environment="PYTHONUNBUFFERED=1"
+# No secrets are needed for a local backup, but the env file is harmless and
+# keeps COMMODITIES_DB consistent with the other jobs.
+EnvironmentFile=-%h/.config/commodities-news/env
+# Its own lock: a backup must not wait for (or be skipped by) the cycle.
+#
+# Lock path fallback: if /run/user/%U does not exist, use
+# /tmp/commodities-news/commodities-backup.lock with ExecStartPre=/usr/bin/install -d -m 0700 /tmp/commodities-news.
+ExecStart=/usr/bin/flock -n -E 0 /run/user/%U/commodities-backup.lock /usr/bin/python3 -m commodities backup
+# Fallback until `commodities backup` exists:
+# ExecStart=/usr/bin/flock -n -E 0 /run/user/%U/commodities-backup.lock /usr/bin/python3 /home/dnfy/Desktop/commodities-news/scripts/backup_db.py
+TimeoutStartSec=10min
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

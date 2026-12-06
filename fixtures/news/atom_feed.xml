@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SYNTHETIC Atom fixture. Not real news. -->
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:content="http://purl.org/rss/1.0/modules/content/"
+      xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <title>Synthetic Atom Wire (fixture)</title>
+  <link href="https://example.com/atom/" rel="alternate"/>
+  <updated>2026-11-18T03:20:00Z</updated>
+  <entry>
+    <id>tag:example.com,2026:atom-gold</id>
+    <title type="html">Gold &amp; silver climb as the dollar slips</title>
+    <link rel="alternate" type="text/html" href="https://example.com/atom/gold-silver"/>
+    <link rel="self" href="https://example.com/atom/gold-silver.atom"/>
+    <published>2026-11-18T03:12:00+00:00</published>
+    <updated>2026-11-18T03:18:00Z</updated>
+    <summary>Short summary only.</summary>
+    <content type="html"><![CDATA[
+      <p>Gold and silver rose after the <b>dollar index</b> slipped.</p>
+      <p>Dealers reported steady physical demand in India.</p>
+    ]]></content>
+    <author><name>Synthetic Desk</name></author>
+  </entry>
+  <entry>
+    <id>tag:example.com,2026:atom-copper</id>
+    <title>Copper stocks build in LME warehouses</title>
+    <link href="https://example.com/atom/copper-stocks"/>
+    <updated>2026-11-18T02:40:00+05:30</updated>
+    <content type="text">LME copper inventories rose for a third session, the exchange said.</content>
+  </entry>
+  <entry>
+    <id>tag:example.com,2026:atom-undated</id>
+    <title>Silver miners report steady output</title>
+    <link href="https://example.com/atom/silver-miners"/>
+    <summary>No machine-readable date appears on this entry.</summary>
+  </entry>
+  <entry>
+    <id>tag:example.com,2026:atom-broken</id>
+    <link href="https://example.com/atom/broken"/>
+    <summary>This entry has no title and must be skipped.</summary>
+  </entry>
+  <entry>
+    <id>tag:example.com,2026:atom-dollar</id>
+    <title>Dollar steadies before Fed speakers</title>
+    <link rel="alternate" href="https://example.com/atom/dollar-fed"/>
+    <published>2026-11-17T23:05:00-05:00</published>
+    <content type="html">&lt;p&gt;The &lt;b&gt;dollar&lt;/b&gt; was little changed before two Fed appearances.&lt;/p&gt;</content>
+    <dc:date>2026-11-18T04:05:00Z</dc:date>
+  </entry>
+</feed>

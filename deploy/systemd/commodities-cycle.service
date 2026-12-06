@@ -1,0 +1,41 @@
+# commodities-cycle.service -- one ordered 30-minute pipeline run.
+#
+# Source of truth is this file; deploy/install.sh copies it to
+# ~/.config/systemd/user/. Do not edit the copy by hand.
+#
+# The cycle pulls prices/bars, polls feeds and due structured sources, then
+# calls the LLM only when a trigger fired or relevant new items arrived.
+# Fires every 30 minutes measured from its own activation (see the timer), so
+# runs are spaced 30 minutes apart but are not tied to :00/:30 on the clock.
+[Unit]
+Description=Commodities News: 30-minute cycle (prices, feeds, pollers, triggers)
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+# A run that fails five times in an hour is a real problem, not a transient
+# one; do not let systemd's default rate limit silently disable future runs.
+StartLimitIntervalSec=1h
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dnfy/Desktop/commodities-news
+# src-layout checkout: run the package from the repo, not from site-packages.
+Environment="PYTHONPATH=/home/dnfy/Desktop/commodities-news/src"
+Environment="PYTHONUNBUFFERED=1"
+# Secrets live outside the repo at %h/.config/commodities-news/env (mode 0600).
+# The leading '-' keeps a missing file from failing the unit at start; the job
+# then fails with a config error that doctor/journalctl explain.
+EnvironmentFile=-%h/.config/commodities-news/env
+# flock: never let two cycles overlap. -n fails immediately; -E 0 turns
+# "lock already held" into a clean skip (exit 0) instead of a red unit, while a
+# genuine job failure still propagates. Timeout (25 min) < timer period (30 min).
+#
+# Lock path: /run/user/%U exists whenever the user manager is running. If this
+# host has no /run/user/%U (no login session/user manager), replace the lock
+# path with /tmp/commodities-news/ and add
+#   ExecStartPre=/usr/bin/install -d -m 0700 /tmp/commodities-news
+# so the directory exists; nothing else changes.
+# `commodities cycle` is LIVE by default -- there is no --live in ExecStart on
+# purpose. Pass --dry-run only when testing by hand.
+ExecStart=/usr/bin/flock -n -E 0 /run/user/%U/commodities-cycle.lock /usr/bin/python3 -m commodities cycle
+TimeoutStartSec=25min
+Nice=10

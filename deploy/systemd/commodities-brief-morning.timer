@@ -1,0 +1,24 @@
+# commodities-brief-morning.timer -- 08:30 IST [03:00 UTC], daily.
+#
+# The timezone suffix in OnCalendar= needs systemd >= 240 with timezone support.
+# This host runs systemd 259; verify with:
+#   systemd-analyze calendar '*-*-* 08:30:00 Asia/Kolkata'
+# If the suffix is rejected on another host, see docs/DEPLOYMENT.md,
+# "Timezone handling" -- either set the system timezone to Asia/Kolkata or
+# convert the time to UTC and drop the suffix.
+[Unit]
+Description=Commodities News: morning brief timer at 08:30 IST [03:00 UTC]
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=30min
+StartLimitBurst=3
+
+[Timer]
+OnCalendar=*-*-* 08:30:00 Asia/Kolkata
+# If the host was off at 08:30, send one brief after it comes back instead of
+# silently skipping the day.
+Persistent=true
+AccuracySec=30s
+Unit=commodities-brief-morning.service
+
+[Install]
+WantedBy=timers.target

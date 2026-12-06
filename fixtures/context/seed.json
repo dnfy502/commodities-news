@@ -1,0 +1,211 @@
+{
+  "note": "SYNTHETIC context fixture. Not market data; never cite or email. Used only by `python -m commodities.context --fixture` and the context tests.",
+  "feeds": [
+    {
+      "name": "synthetic_wire",
+      "url": "https://example.com/context/wire.xml",
+      "role": "wire",
+      "enabled": true,
+      "reason": "synthetic fixture"
+    },
+    {
+      "name": "fed_monetary",
+      "url": "https://example.com/context/fed.xml",
+      "role": "official",
+      "enabled": true,
+      "reason": "synthetic fixture standing in for the official Fed feed"
+    }
+  ],
+  "items": [
+    {
+      "feed": "synthetic_wire",
+      "guid": "ctx-fixture-gold-1",
+      "link": "https://example.com/context/gold-1",
+      "title": "Gold slips as the dollar firms",
+      "description": "Synthetic wire copy: gold futures fell in morning trade as the dollar index strengthened.",
+      "pub_utc": "2026-11-10T05:05:00Z",
+      "first_seen_utc": "2026-11-10T05:06:00Z",
+      "commodities": ["gold"],
+      "themes": ["macro"],
+      "is_backlog": false
+    },
+    {
+      "feed": "synthetic_wire",
+      "guid": "ctx-fixture-silver-1",
+      "link": "https://example.com/context/silver-1",
+      "title": "Silver follows gold lower",
+      "description": "Synthetic wire copy: silver tracked the yellow metal lower in the same session.",
+      "pub_utc": "2026-11-10T05:12:00Z",
+      "first_seen_utc": "2026-11-10T05:13:00Z",
+      "commodities": ["silver"],
+      "themes": ["macro"],
+      "is_backlog": false
+    },
+    {
+      "feed": "fed_monetary",
+      "guid": "ctx-fixture-fed-1",
+      "link": "https://example.com/context/fed-1",
+      "title": "Federal Reserve issues FOMC statement",
+      "description": "Synthetic official item: the FOMC statement was published inside the move window.",
+      "pub_utc": "2026-11-10T05:18:00Z",
+      "first_seen_utc": "2026-11-10T05:19:00Z",
+      "commodities": [],
+      "themes": ["fed", "rates"],
+      "is_backlog": false
+    },
+    {
+      "feed": "synthetic_wire",
+      "guid": "ctx-fixture-copper-undated",
+      "link": "https://example.com/context/copper-undated",
+      "title": "Copper steady while other metals move",
+      "description": "Synthetic wire copy with no publication time; first_seen_utc is the only clock.",
+      "pub_utc": null,
+      "first_seen_utc": "2026-11-10T05:22:00Z",
+      "commodities": ["copper"],
+      "themes": ["base_metals"],
+      "is_backlog": false
+    },
+    {
+      "feed": "synthetic_wire",
+      "guid": "ctx-fixture-backlog",
+      "link": "https://example.com/context/backlog",
+      "title": "Backlog item that must be excluded",
+      "description": "Synthetic backlog row; context packs never include it.",
+      "pub_utc": "2026-11-10T05:10:00Z",
+      "first_seen_utc": "2026-11-10T05:11:00Z",
+      "commodities": ["gold"],
+      "themes": [],
+      "is_backlog": true
+    },
+    {
+      "feed": "synthetic_wire",
+      "guid": "ctx-fixture-old",
+      "link": "https://example.com/context/old",
+      "title": "Item outside the lookback window",
+      "description": "Synthetic row older than the three-hour lookback; it must be excluded.",
+      "pub_utc": "2026-11-09T20:00:00Z",
+      "first_seen_utc": "2026-11-09T20:01:00Z",
+      "commodities": ["gold"],
+      "themes": [],
+      "is_backlog": false
+    },
+    {
+      "feed": "synthetic_wire",
+      "guid": "ctx-fixture-lookahead",
+      "link": "https://example.com/context/lookahead",
+      "title": "Gold reaction described after the window",
+      "description": "Synthetic row inside the 30-minute forward context window.",
+      "pub_utc": "2026-11-10T05:45:00Z",
+      "first_seen_utc": "2026-11-10T05:46:00Z",
+      "commodities": ["gold"],
+      "themes": ["macro"],
+      "is_backlog": false
+    }
+  ],
+  "observations": [
+    {
+      "series": "comex_gold_registered_oz",
+      "as_of_utc": "2026-11-08T23:00:00Z",
+      "published_utc": "2026-11-09T00:00:00Z",
+      "value": 1005000.0,
+      "unit": "oz",
+      "source": "cme"
+    },
+    {
+      "series": "comex_gold_registered_oz",
+      "as_of_utc": "2026-11-09T23:00:00Z",
+      "published_utc": "2026-11-10T00:00:00Z",
+      "value": 995000.0,
+      "unit": "oz",
+      "source": "cme"
+    },
+    {
+      "series": "cot_gold_net",
+      "as_of_utc": "2026-11-03T00:00:00Z",
+      "published_utc": "2026-11-06T20:30:00Z",
+      "value": 182000.0,
+      "unit": "contracts",
+      "source": "cftc"
+    },
+    {
+      "series": "fred_release_calendar",
+      "as_of_utc": "2026-11-09T12:00:00Z",
+      "published_utc": "2026-11-09T12:00:00Z",
+      "value": 1.0,
+      "unit": "release",
+      "source": "fred"
+    },
+    {
+      "series": "weekly_us_crude_stocks",
+      "as_of_utc": "2026-11-05T15:30:00Z",
+      "published_utc": "2026-11-05T15:35:00Z",
+      "value": 421000.0,
+      "unit": "thousand barrels",
+      "source": "eia"
+    },
+    {
+      "series": "lme_copper_stocks_t",
+      "as_of_utc": "2026-11-09T09:15:00Z",
+      "published_utc": "2026-11-09T09:20:00Z",
+      "value": 265000.0,
+      "unit": "tonnes",
+      "source": "lme"
+    },
+    {
+      "series": "mystery_pulse",
+      "as_of_utc": "2026-11-09T12:00:00Z",
+      "published_utc": "2026-11-09T12:01:00Z",
+      "value": 42.0,
+      "unit": "",
+      "source": "synthetic"
+    }
+  ],
+  "events": [
+    {
+      "name": "FOMC statement (earlier, inside the six-hour recall)",
+      "scheduled_utc": "2026-11-10T00:30:00Z",
+      "kind": "fomc",
+      "status": "scheduled",
+      "instruments": ["gold", "silver"]
+    },
+    {
+      "name": "FOMC statement",
+      "scheduled_utc": "2026-11-10T05:20:00Z",
+      "kind": "fomc",
+      "status": "scheduled",
+      "instruments": ["gold", "silver"]
+    },
+    {
+      "name": "US CPI release",
+      "scheduled_utc": "2026-11-10T05:55:00Z",
+      "kind": "release",
+      "status": "scheduled",
+      "instruments": []
+    },
+    {
+      "name": "EIA weekly petroleum status report",
+      "scheduled_utc": "2026-11-10T05:40:00Z",
+      "kind": "release",
+      "status": "scheduled",
+      "instruments": ["crude"]
+    }
+  ],
+  "price_ticks": [
+    {"instrument": "gold", "ts_utc": "2026-11-10T05:00:00Z", "price": 60000.0, "source": "kite:GOLD25DECFUT"},
+    {"instrument": "gold", "ts_utc": "2026-11-10T05:30:00Z", "price": 59160.0, "source": "kite:GOLD25DECFUT"},
+    {"instrument": "silver", "ts_utc": "2026-11-10T05:00:00Z", "price": 100000.0, "source": "kite:SILVER25DECFUT"},
+    {"instrument": "silver", "ts_utc": "2026-11-10T05:30:00Z", "price": 98000.0, "source": "kite:SILVER25DECFUT"},
+    {"instrument": "copper", "ts_utc": "2026-11-10T05:00:00Z", "price": 800.0, "source": "kite:COPPER25DECFUT"},
+    {"instrument": "copper", "ts_utc": "2026-11-10T05:30:00Z", "price": 796.0, "source": "kite:COPPER25DECFUT"},
+    {"instrument": "crude", "ts_utc": "2026-11-10T05:00:00Z", "price": 5000.0, "source": "kite:CRUDE25NOVFUT"},
+    {"instrument": "crude", "ts_utc": "2026-11-10T05:28:00Z", "price": 5025.0, "source": "kite:CRUDE25NOVFUT"}
+  ],
+  "trigger": {
+    "instrument": "gold",
+    "kind": "price",
+    "return_pct": -1.4,
+    "window_start_utc": "2026-11-10T05:00:00Z",
+    "window_end_utc": "2026-11-10T05:30:00Z",
+    "now": "2026-11-10T05:50:00Z"
+  }
+}

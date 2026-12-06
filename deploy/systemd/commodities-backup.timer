@@ -1,0 +1,21 @@
+# commodities-backup.timer -- 03:15 IST [21:45 UTC previous day], daily.
+#
+# Keep the backup in the quiet 03:00-04:00 IST [21:30-22:30 UTC] window, clear
+# of the briefs and the heartbeat. The copy
+# is verified and pruned to 14 files by scripts/backup_db.py.
+[Unit]
+Description=Commodities News: daily backup timer at 03:15 IST [21:45 UTC]
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+StartLimitIntervalSec=30min
+StartLimitBurst=3
+
+[Timer]
+OnCalendar=*-*-* 03:15:00 Asia/Kolkata
+# If the host was off at 03:15, take the backup once when it returns. Later
+# days still back up at 03:15.
+Persistent=true
+AccuracySec=1min
+Unit=commodities-backup.service
+
+[Install]
+WantedBy=timers.target

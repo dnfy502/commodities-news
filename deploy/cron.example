@@ -1,0 +1,89 @@
+# deploy/cron.example -- cron alternative to the systemd user timers.
+#
+# Only one scheduler should own these jobs: use either the systemd timers
+# (deploy/install.sh) or this crontab, never both. Both use flock, so a stray
+# duplicate would skip rather than corrupt, but the logs would be confusing.
+#
+# Install (as the same user that owns the checkout):
+#   crontab deploy/cron.example        # overwrites the user's crontab
+#   crontab -e                         # or paste these entries
+#   crontab -l                         # verify
+#
+# Times are IST [UTC]; IST is UTC+05:30 all year (no DST).
+# Cron runs with a minimal environment, so every line is self-contained:
+#   * cd into the checkout (config discovery and relative paths),
+#   * source the 0600 env file (cron has no EnvironmentFile=),
+#   * lock via flock, treat "lock held" as a skip (-E 0),
+#   * append stdout+stderr to a per-job log.
+#
+# $HOME/.cache is used for locks instead of /run/user/%U because cron may run
+# outside a login session, where /run/user/<uid> does not exist. Create the
+# directories once (the lines below do it on every run; it is cheap):
+#   mkdir -p "$HOME/.cache/commodities-news/locks" /home/dnfy/Desktop/commodities-news/var/log
+#
+# Log rotation: these cron-*.log files are not rotated by the app. Add a
+# logrotate rule (daily, rotate 14, compress) or change the redirects to
+# /dev/null and rely on the app's run_log + rotating text log.
+#
+# Secrets: sourcing the env file requires plain KEY=value lines. Values with
+# spaces or shell metacharacters must be quoted in that file. Never put
+# secrets in this crontab or in the repo.
+
+SHELL=/bin/bash
+PATH=/usr/bin:/bin
+MAILTO=""
+
+# cronie extension. If your cron ignores CRON_TZ, the host clock must be
+# Asia/Kolkata for the times below to mean IST; otherwise convert each entry
+# to the host timezone.
+CRON_TZ=Asia/Kolkata
+
+# 03:15 IST [21:45 UTC previous day] -- verified SQLite backup, 14 kept.
+# `commodities backup` delegates to scripts/backup_db.py (same implementation,
+# no sqlite3 CLI). If the CLI command is ever broken, invoke the script directly
+# here instead; it reads COMMODITIES_DB or defaults to var/commodities.db.
+15 3 * * * cd /home/dnfy/Desktop/commodities-news && mkdir -p "$HOME/.cache/commodities-news/locks" var/log && flock -n -E 0 "$HOME/.cache/commodities-news/locks/backup.lock" env PYTHONPATH=/home/dnfy/Desktop/commodities-news/src /usr/bin/python3 -m commodities backup >> var/log/cron-backup.log 2>&1
+
+# 08:40 IST [03:10 UTC] -- Kite password + TOTP auto-login. Retail Kite has no
+# refresh token, so the daily token is minted just before MCX opens at 09:00.
+# The script writes only KITE_ACCESS_TOKEN to the 0600 env file and never
+# prints a password, TOTP code or token.
+40 8 * * * cd /home/dnfy/Desktop/commodities-news && mkdir -p "$HOME/.cache/commodities-news/locks" var/log && flock -n -E 0 "$HOME/.cache/commodities-news/locks/kite-login.lock" /usr/bin/python3 scripts/auto_zerodha_login.py --env "$HOME/.config/commodities-news/env" >> var/log/cron-kite-login.log 2>&1
+
+# 08:15 IST [02:45 UTC] -- doctor before the brief; catches a stale token.
+15 8 * * * cd /home/dnfy/Desktop/commodities-news && mkdir -p "$HOME/.cache/commodities-news/locks" var/log && flock -n -E 0 "$HOME/.cache/commodities-news/locks/doctor.lock" env PYTHONPATH=/home/dnfy/Desktop/commodities-news/src /usr/bin/python3 -m commodities doctor >> var/log/cron-doctor.log 2>&1
+
+# 08:30 IST [03:00 UTC] -- morning brief. Scheduled lines pass --live because
+# `brief` and `heartbeat` default to dry-run for hand-typed commands.
+30 8 * * * cd /home/dnfy/Desktop/commodities-news && mkdir -p "$HOME/.cache/commodities-news/locks" var/log && flock -n -E 0 "$HOME/.cache/commodities-news/locks/brief.lock" env PYTHONPATH=/home/dnfy/Desktop/commodities-news/src /usr/bin/python3 -m commodities brief --kind morning --live >> var/log/cron-brief-morning.log 2>&1
+
+# 09:00 IST [03:30 UTC] -- heartbeat ([Health] email only when something is
+# wrong; --always would send a note every day).
+0 9 * * * cd /home/dnfy/Desktop/commodities-news && mkdir -p "$HOME/.cache/commodities-news/locks" var/log && flock -n -E 0 "$HOME/.cache/commodities-news/locks/heartbeat.lock" env PYTHONPATH=/home/dnfy/Desktop/commodities-news/src /usr/bin/python3 -m commodities heartbeat --live >> var/log/cron-heartbeat.log 2>&1
+
+# 22:00 IST [16:30 UTC] -- evening brief.
+0 22 * * * cd /home/dnfy/Desktop/commodities-news && mkdir -p "$HOME/.cache/commodities-news/locks" var/log && flock -n -E 0 "$HOME/.cache/commodities-news/locks/brief.lock" env PYTHONPATH=/home/dnfy/Desktop/commodities-news/src /usr/bin/python3 -m commodities brief --kind evening --live >> var/log/cron-brief-evening.log 2>&1
+
+# Every 2 minutes -- EIA release poller only. --due checks the source's own
+# release window, so off-window runs are cheap no-ops; EIA gets ~2-minute
+# attempts inside its Wednesday window and no faster anywhere else.
+*/2 * * * * cd /home/dnfy/Desktop/commodities-news && mkdir -p "$HOME/.cache/commodities-news/locks" var/log && flock -n -E 0 "$HOME/.cache/commodities-news/locks/pollers.lock" env PYTHONPATH=/home/dnfy/Desktop/commodities-news/src /usr/bin/python3 -m commodities pollers --due --only eia --live >> var/log/cron-pollers-eia.log 2>&1
+
+# Every 10 minutes -- CFTC COT release poller only, matching the configured
+# "every 10 minutes for 90 minutes" cadence. A source is never attempted more
+# often than its own schedule says.
+*/10 * * * * cd /home/dnfy/Desktop/commodities-news && mkdir -p "$HOME/.cache/commodities-news/locks" var/log && flock -n -E 0 "$HOME/.cache/commodities-news/locks/pollers-cftc.lock" env PYTHONPATH=/home/dnfy/Desktop/commodities-news/src /usr/bin/python3 -m commodities pollers --due --only cftc --live >> var/log/cron-pollers-cftc.log 2>&1
+
+# Every 5 minutes -- event-only cycle: prices, the three Federal Reserve feeds,
+# event triggers, context, analyst and mailer. No due event means no LLM call.
+*/5 * * * * cd /home/dnfy/Desktop/commodities-news && mkdir -p "$HOME/.cache/commodities-news/locks" var/log && flock -n -E 0 "$HOME/.cache/commodities-news/locks/event.lock" env PYTHONPATH=/home/dnfy/Desktop/commodities-news/src /usr/bin/python3 -m commodities cycle --event-only --live >> var/log/cron-event.log 2>&1
+
+# Every 30 minutes at :00 and :30 IST [:30 and :00 UTC] -- the cycle.
+# Start it after the brief/heartbeat lines only for readability; cron does not
+# care about order. A 25-minute-cap run cannot overlap the next slot.
+*/30 * * * * cd /home/dnfy/Desktop/commodities-news && mkdir -p "$HOME/.cache/commodities-news/locks" var/log && flock -n -E 0 "$HOME/.cache/commodities-news/locks/cycle.lock" env PYTHONPATH=/home/dnfy/Desktop/commodities-news/src /usr/bin/python3 -m commodities cycle >> var/log/cron-cycle.log 2>&1
+
+# Manual first runs (do not leave these in the crontab):
+#   cd /home/dnfy/Desktop/commodities-news && PYTHONPATH=src /usr/bin/python3 -m commodities cycle --dry-run
+#   cd /home/dnfy/Desktop/commodities-news && PYTHONPATH=src /usr/bin/python3 -m commodities doctor --dry-run
+#   tail -n 50 var/log/cron-cycle.log

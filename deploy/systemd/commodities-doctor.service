@@ -1,0 +1,26 @@
+# commodities-doctor.service -- 08:15 IST [02:45 UTC] pre-brief installation check.
+#
+# 08:15 IST [02:45 UTC]. This runs before the 08:30 brief, so a stale or
+# missing Kite access token (and therefore stopped price data) shows up before
+# the brief is generated. The 08:40 IST [03:10 UTC] Kite login then refreshes
+# the token before MCX opens at 09:00 IST [03:30 UTC]. doctor exits
+# nonzero on a hard failure, which systemd marks as a failed unit; the 09:00 IST
+# [03:30 UTC] heartbeat then reports it in the [Health] email.
+#
+# NOTE: doctor reports the Kite token's age from the env file's mtime (and warns
+# past ~30h or on a non-0600 mode), so a stale token does show up here. It is a
+# heuristic: it cannot validate the token against Kite without a network call.
+#
+[Unit]
+Description=Commodities News: pre-brief doctor check at 08:15 IST [02:45 UTC]
+Documentation=file:///home/dnfy/Desktop/commodities-news/docs/DEPLOYMENT.md
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dnfy/Desktop/commodities-news
+Environment="PYTHONPATH=/home/dnfy/Desktop/commodities-news/src"
+Environment="PYTHONUNBUFFERED=1"
+EnvironmentFile=-%h/.config/commodities-news/env
+ExecStart=/usr/bin/flock -n -E 0 /run/user/%U/commodities-doctor.lock /usr/bin/python3 -m commodities doctor
+TimeoutStartSec=5min
+Nice=10

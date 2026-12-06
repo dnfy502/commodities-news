@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC duplicate fixture: same headline as sample_feed.xml,
+     different guid/link, same publication minute. Used to prove cross-feed
+     title dedupe during replay. Not real news. -->
+<rss version="2.0">
+  <channel>
+    <title>Duplicate Synthetic Wire (fixture)</title>
+    <link>https://example.com/duplicate/</link>
+    <description>Cross-feed duplicate fixture.</description>
+    <item>
+      <title>Gold jumps as Fed officials signal a slower path</title>
+      <link>https://example.com/duplicate/gold-fed-signal-copy</link>
+      <guid isPermaLink="false">duplicate-gold-fomc-signal</guid>
+      <pubDate>Wed, 18 Nov 2026 02:40:00 +0000</pubDate>
+      <description>A second outlet carries the same headline within the 36-hour title window.</description>
+    </item>
+  </channel>
+</rss>

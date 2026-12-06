@@ -1,0 +1,111 @@
+{
+  "description": "Synthetic brief seed for offline rendering tests. All names, prices and headlines are invented; no network source is involved.",
+  "now": "2026-11-18T03:00:00Z",
+  "previous_briefs": [
+    {"kind": "morning", "started_utc": "2026-11-17T03:00:00Z", "status": "sent"}
+  ],
+  "price_ticks": [
+    {"instrument": "gold", "ts_utc": "2026-11-17T03:30:00Z", "price": 100.0, "source": "csv_replay"},
+    {"instrument": "gold", "ts_utc": "2026-11-17T12:00:00Z", "price": 100.8, "source": "csv_replay"},
+    {"instrument": "gold", "ts_utc": "2026-11-17T17:55:00Z", "price": 101.2, "source": "csv_replay"},
+    {"instrument": "silver", "ts_utc": "2026-11-17T03:30:00Z", "price": 200.0, "source": "csv_replay"},
+    {"instrument": "silver", "ts_utc": "2026-11-17T17:55:00Z", "price": 197.0, "source": "csv_replay"},
+    {"instrument": "copper", "ts_utc": "2026-11-17T17:55:00Z", "price": 300.0, "source": "csv_replay"},
+    {"instrument": "crude", "ts_utc": "2026-11-17T03:30:00Z", "price": 400.0, "source": "csv_replay"},
+    {"instrument": "crude", "ts_utc": "2026-11-17T17:55:00Z", "price": 410.0, "source": "csv_replay"}
+  ],
+  "events": [
+    {"name": "EIA weekly petroleum status", "scheduled_utc": "2026-11-18T15:30:00Z", "kind": "eia", "status": "scheduled"},
+    {"name": "FOMC statement", "scheduled_utc": "2026-11-18T19:00:00Z", "kind": "fomc", "status": "scheduled"},
+    {"name": "Past FRED release", "scheduled_utc": "2026-11-17T20:00:00Z", "kind": "fred", "status": "released"},
+    {"name": "Too far ahead", "scheduled_utc": "2026-11-19T04:00:00Z", "kind": "fred", "status": "scheduled"}
+  ],
+  "observations": [
+    {"series": "COMEX gold registered stocks", "as_of_utc": "2026-11-16T13:00:00Z", "first_seen_utc": "2026-11-16T13:00:00Z", "value": 20.4, "unit": "million oz", "source": "CME"},
+    {"series": "COMEX gold registered stocks", "as_of_utc": "2026-11-17T13:00:00Z", "first_seen_utc": "2026-11-17T13:05:00Z", "value": 19.8, "unit": "million oz", "source": "CME"},
+    {"series": "CFTC gold net long", "as_of_utc": "2026-11-10T13:00:00Z", "first_seen_utc": "2026-11-10T13:00:00Z", "value": 214000, "unit": "contracts", "source": "CFTC"},
+    {"series": "LME copper stocks", "as_of_utc": "2026-11-17T10:00:00Z", "first_seen_utc": "2026-11-17T10:05:00Z", "value": 150000, "unit": "t", "source": "LME"}
+  ],
+  "analyses": [
+    {
+      "instrument": "gold",
+      "created_at": "2026-11-17T06:00:00Z",
+      "verdict": "pass",
+      "context": {
+        "trigger": {"instrument": "gold", "move_pct": -1.1, "window_utc": ["2026-11-17T05:30:00Z", "2026-11-17T06:00:00Z"]},
+        "prices": [],
+        "items": [
+          {"id": "H1", "source": "Synthetic Wire", "pub_utc": "2026-11-17T05:50:00Z", "seen_utc": "2026-11-17T05:55:00Z", "title": "Dollar softens in early trade", "text": "Synthetic description used only for offline tests."}
+        ],
+        "data": [
+          {"id": "D1", "series": "COMEX gold registered stocks", "value": 20.4, "change": -0.2, "as_of_utc": "2026-11-16T13:00:00Z", "unit": "million oz", "source": "CME"}
+        ],
+        "events": [
+          {"id": "E1", "name": "FOMC statement", "time_utc": "2026-11-17T05:40:00Z", "kind": "central_bank"}
+        ]
+      },
+      "analyst": {
+        "no_clear_driver": false,
+        "summary": "Synthetic summary.",
+        "drivers": [{"rank": 1, "claim": "Fed statement drove gold", "cites": ["E1"], "timing": "before", "confidence": "high"}],
+        "other_instruments": "",
+        "unknowns": []
+      },
+      "verifier": {
+        "verdict": "pass",
+        "issues": [],
+        "bullets": ["Gold gained as the dollar softened [H1].", "The Fed statement set the tone [E1]."]
+      }
+    },
+    {
+      "instrument": "silver",
+      "created_at": "2026-11-17T08:00:00Z",
+      "verdict": "pass",
+      "context": {
+        "trigger": {"instrument": "silver", "move_pct": -1.5, "window_utc": ["2026-11-17T07:30:00Z", "2026-11-17T08:00:00Z"]},
+        "prices": [],
+        "items": [
+          {"id": "H1", "source": "Synthetic Wire", "pub_utc": "2026-11-17T07:50:00Z", "seen_utc": "2026-11-17T07:55:00Z", "title": "Silver follows gold", "text": "Synthetic description used only for offline tests."}
+        ],
+        "data": [],
+        "events": [
+          {"id": "E1", "name": "FOMC statement", "time_utc": "2026-11-17T05:40:00Z", "kind": "central_bank"}
+        ]
+      },
+      "analyst": {
+        "no_clear_driver": false,
+        "summary": "Synthetic summary.",
+        "drivers": [{"rank": 1, "claim": "Gold led silver", "cites": ["H1"], "timing": "before", "confidence": "medium"}],
+        "other_instruments": "",
+        "unknowns": []
+      },
+      "verifier": {
+        "verdict": "pass",
+        "issues": [],
+        "bullets": ["Silver tracked gold higher [H1].", "Gold gained as the dollar softened [H1]."]
+      }
+    },
+    {
+      "instrument": "crude",
+      "created_at": "2026-11-17T10:00:00Z",
+      "verdict": "pass",
+      "context": {
+        "trigger": {"instrument": "crude", "move_pct": 2.5, "window_utc": ["2026-11-17T09:30:00Z", "2026-11-17T10:00:00Z"]},
+        "prices": [],
+        "items": [
+          {"id": "H1", "source": "Synthetic Context", "pub_utc": "2026-11-17T09:55:00Z", "seen_utc": "2026-11-17T09:58:00Z", "title": "Unplanned outage report", "text": "Synthetic description used only for offline tests."}
+        ],
+        "data": [],
+        "events": []
+      },
+      "analyst": {
+        "no_clear_driver": false,
+        "summary": "Synthetic summary.",
+        "drivers": [{"rank": 1, "claim": "An unplanned outage report supported crude", "cites": ["H1"], "timing": "before", "confidence": "medium"}],
+        "other_instruments": "",
+        "unknowns": []
+      },
+      "verifier": {"verdict": "pass", "issues": [], "bullets": []}
+    }
+  ]
+}

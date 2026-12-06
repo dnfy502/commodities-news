@@ -1,0 +1,76 @@
+# name | url | status when I tried
+# VERIFIED = fetched OK via web-fetch tool. FAILED-TOOL = my tool errored (not proof feed is dead).
+# SEEN = URL appeared in a search result / third-party listing, not fetched. GUESS = from memory, never confirmed.
+
+fed_monetary|https://www.federalreserve.gov/feeds/press_monetary.xml|VERIFIED (latest 12 Nov 2026)
+investing_commodities|https://www.investing.com/rss/news_11.rss|VERIFIED (10 items, headlines only, latest 15 Nov)
+oilprice_main|https://oilprice.com/rss/main|VERIFIED (15 items, latest 16 Nov)
+businessstandard_commodities|https://www.business-standard.com/rss/markets-commodities-10608.rss|VERIFIED but newest item 1 Oct 2026 (stale or cached?)
+miningweekly_latest|https://www.miningweekly.com/page/latest-news/feed|VERIFIED but newest item 23 Oct 2026 (stale or cached?)
+
+eia_todayinenergy|https://www.eia.gov/rss/todayinenergy.xml|FAILED-TOOL (robots.txt block in my tool); listed on EIA RSS page via third party
+cnbc_energy|https://www.cnbc.com/id/19836768/device/rss/rss.html|FAILED-TOOL (client error); listed by Feeder
+mining_com_main|https://www.mining.com/feed/|FAILED-TOOL (client error); was in my original sources.json
+
+fed_all|https://www.federalreserve.gov/feeds/press_all.xml|SEEN (mirrored by third party)
+fed_other|https://www.federalreserve.gov/feeds/press_other.xml|SEEN (content returned in search)
+eia_press|https://www.eia.gov/rss/press_rss.xml|SEEN (Feeder listing)
+eia_gasdiesel|https://www.eia.gov/petroleum/gasdiesel/includes/gas_diesel_rss.xml|SEEN (Feeder listing)
+investing_all|https://www.investing.com/rss/news.rss|SEEN
+investing_forex|https://www.investing.com/rss/news_1.rss|SEEN
+investing_econ_indicators|https://www.investing.com/rss/news_95.rss|SEEN
+investing_economy|https://www.investing.com/rss/news_14.rss|SEEN
+investing_stock_market|https://www.investing.com/rss/news_25.rss|SEEN
+cnbc_oil_gas|https://www.cnbc.com/id/10000030/device/rss/rss.html|SEEN
+cnbc_top|https://www.cnbc.com/id/100003114/device/rss/rss.html|SEEN
+cnbc_market_insider|https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20409666|SEEN
+miningweekly_copper|https://www.miningweekly.com/page/in-focus--copper/feed|SEEN
+miningweekly_popular|https://www.miningweekly.com/page/popular/feed|SEEN
+spglobal_energy_blog|https://www.spglobal.com/energy/en/rss/blog|SEEN
+jodi_all|https://www.jodidata.org/rss/feed.aspx?f=all|SEEN
+businessrecorder_commodities|https://www.brecorder.com/feeds/news/1628|SEEN (content looked like 2011 articles; probably junk)
+
+bls_latest|https://www.bls.gov/feed/bls_latest.rss|GUESS
+bls_cpi|https://www.bls.gov/feed/cpi.rss|GUESS
+ecb_press|https://www.ecb.europa.eu/rss/press.xml|GUESS
+rbi_press|https://www.rbi.org.in/pressreleases_rss.xml|GUESS
+mining_com_gold|https://www.mining.com/tag/gold/feed/|GUESS
+mining_com_copper|https://www.mining.com/tag/copper/feed/|GUESS
+mining_com_silver|https://www.mining.com/tag/silver/feed/|GUESS
+kitco_rss|https://www.kitco.com/rss/|GUESS (no official Kitco news feed found)
+kitco_news|https://www.kitco.com/rss/KitcoNews.xml|GUESS (likely does not exist)
+fxstreet|https://www.fxstreet.com/rss/news|GUESS
+cnbc_markets|https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664|GUESS
+marketwatch_pulse|https://feeds.content.dowjones.io/public/rss/mw_marketpulse|GUESS
+wsj_markets|https://feeds.content.dowjones.io/public/rss/RSSMarketsMain|GUESS
+yahoo_finance|https://finance.yahoo.com/news/rssindex|GUESS
+nasdaq_commodities|https://www.nasdaq.com/feed/rssoutbound?category=Commodities|GUESS
+et_commodities|https://economictimes.indiatimes.com/markets/commodities/rssfeeds/1808152121.cms|GUESS
+et_markets|https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms|GUESS
+moneycontrol_commodities|https://www.moneycontrol.com/rss/commodities.xml|GUESS
+mint_markets|https://www.livemint.com/rss/markets|GUESS
+rigzone|https://www.rigzone.com/news/rss/rigzone_latest.aspx|GUESS
+bbc_business|https://feeds.bbci.co.uk/news/business/rss.xml|GUESS
+bbc_world|https://feeds.bbci.co.uk/news/world/rss.xml|GUESS
+aljazeera_all|https://www.aljazeera.com/xml/rss/all.xml|GUESS
+guardian_business|https://www.theguardian.com/business/rss|GUESS
+guardian_world|https://www.theguardian.com/world/rss|GUESS
+ft_commodities|https://www.ft.com/commodities?format=rss|GUESS (likely paywalled)
+bullionvault|https://www.bullionvault.com/gold-news/rss.do|GUESS
+goldseek|https://goldseek.com/rss.xml|GUESS
+wgc_gold_org|https://www.gold.org/rss.xml|GUESS
+silver_institute|https://www.silverinstitute.org/feed/|GUESS
+opec_pressreleases|https://www.opec.org/rss/pressreleases.xml|GUESS (a listing says OPEC has no RSS of its own; likely 404)
+iea_news|https://www.iea.org/rss/news.xml|GUESS
+cme_press|https://www.cmegroup.com/media-room/press-releases.rss|GUESS
+reuters|https://www.reuters.com/arc/outboundfeeds/rss/?outputType=xml|GUESS (likely dead)
+fxempire|https://www.fxempire.com/api/v1/en/articles/rss/news|GUESS
+dailyfx|https://www.dailyfx.com/feeds/all|GUESS
+usgs_news|https://www.usgs.gov/news/rss|GUESS
+us_treasury|https://home.treasury.gov/news/press-releases/rss|GUESS
+
+googlenews_gold|https://news.google.com/rss/search?q=gold+price+when:1d&hl=en-IN&gl=IN&ceid=IN:en|GUESS (in original sources.json)
+googlenews_silver|https://news.google.com/rss/search?q=silver+price+when:1d&hl=en-IN&gl=IN&ceid=IN:en|GUESS (in original sources.json)
+googlenews_copper|https://news.google.com/rss/search?q=copper+price+when:1d&hl=en-IN&gl=IN&ceid=IN:en|GUESS (in original sources.json)
+googlenews_crude|https://news.google.com/rss/search?q=crude+oil+OR+brent+OR+OPEC+when:1d&hl=en-IN&gl=IN&ceid=IN:en|GUESS (in original sources.json)
+googlenews_macro|https://news.google.com/rss/search?q=Federal+Reserve+OR+dollar+index+OR+China+stimulus+when:1d&hl=en-IN&gl=IN&ceid=IN:en|GUESS (in original sources.json)

@@ -1,0 +1,12 @@
+{
+  "response": {
+    "frequency": "weekly",
+    "data": [
+      {
+        "period": "2026-11-06",
+        "series": "WCESTUS1",
+        "value": "414417"
+      }
+    ]
+  }
+}
